@@ -199,6 +199,9 @@ ROMs out, CPU **reads** at `$C000-$CFFF` see the C64 KERNAL ROM shadow (`$2C000`
 to RAM (symptom: a screenful of pi characters from walking ROM `$FF` padding). One bank-out mask:
 `$D030 & %11000111`. Data read before the bank-out must be below `$C000`.
 
+MSEdit keeps its line buffers at `$C000`, uninitialised and not in the PRG. In Xemu, KERNAL disk jobs
+(open, read, write, directory, DOS commands) left `$C400-$CFFF` untouched. Not yet checked on hardware.
+
 ---
 
 ## 4. MAP

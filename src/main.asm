@@ -72,10 +72,13 @@ entry:
 
         .include "tui/tui_font_mixed.asm"
 
-        .align 256
+        .cerror * > $c000, "program overflows into the line buffers at $C000"
+
+        ; RAM once #TAKEOVER has banked the ROMs out. Not part of the program file: nothing reads
+        ; these before writing them. $C401-$CFFF is free for more of the same.
+        .virtual $C000
 ed_buf:         .fill 256               ; the current line
 ed_tmp:         .fill 256
 ed_tail:        .fill 256
 ed_rowbuf:      .fill 257               ; a row being drawn
-
-        .cerror * > $cfff, "program overflows into I/O space at $D000"
+        .endv
