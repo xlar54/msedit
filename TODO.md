@@ -63,7 +63,8 @@ Library
 
 ## Undo
 
-- Running out of slots or history space forgets the whole history, not just the oldest part.
+- Running out of slots or history space gives up the oldest steps one at a time. A paste that needs
+  many slots can take a while when the history holds a lot, as each step is a 64 KB move.
 - After an undo the document always counts as changed, even if it's back to what was saved.
 - New and Open clear the history, and it isn't kept across files.
 

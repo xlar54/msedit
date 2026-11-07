@@ -47,6 +47,8 @@ be made, so these differ from it:
 | Undo, redo (an addition) | MEGA+Z, MEGA+Y |
 | Go to a line, or an offset in the hex editor (an addition) | MEGA+G |
 | The mouse pointer hides while typing, and returns when the mouse moves or clicks (an addition) | |
+| A `*` after the name in the title: unsaved changes (an addition) | |
+| Lines, words, characters and the room left (an addition) | Options > Statistics |
 | Select all (an addition: not in the original) | MEGA+A |
 | Change the case of the selection: UPPER, lower, Sentence, Capitalize Each Word, camelCase, tOGGLE (an addition) | Edit > Change Case |
 | Switch between the text and hex editors (an addition) | MEGA+B, or Edit > Hex Editor; ESC also goes back |

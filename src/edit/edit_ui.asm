@@ -29,6 +29,7 @@ CMD_HEX         = 22
 CMD_UNDO        = 23
 CMD_REDO        = 24
 CMD_GOTO        = 25
+CMD_STATS       = 26
 
 ed_menus:
         .word l_u_mfile
@@ -103,6 +104,7 @@ l_u_search_items:
 l_u_options_items:
         #ITEM l_u_i_display, 0, l_u_d_display, CMD_DISPLAY
         #ITEM l_u_i_format, 0, l_u_d_format, CMD_FORMAT
+        #ITEM l_u_i_stats, 0, l_u_d_stats, CMD_STATS
         .word 0
 l_u_help_items:
         #ITEM l_u_i_started, 0, l_u_d_started, CMD_STARTED
@@ -125,6 +127,8 @@ l_u_i_charmap:  .null "&Insert Character..."
 l_u_s_charmap:  .null "MEGA+I"
 l_u_d_charmap:  .null "Picks a character from a table of them all"
 l_u_i_format:   .null "Text &Format..."
+l_u_i_stats:    .null "&Statistics..."
+l_u_d_stats:    .null "Counts the lines, words and characters"
 l_u_d_format:   .null "Chooses ASCII or PETSCII for this document"
 l_u_i_selall:   .null "Select &All"
 l_u_s_selall:   .null "MEGA+A"
@@ -388,7 +392,7 @@ l_u_cmds:
         .word cmd_cut, cmd_copy, cmd_paste, cmd_clear
         .word cmd_find, cmd_repeat, cmd_change
         .word cmd_display, cmd_started, cmd_keyboard, cmd_about
-        .word ed_select_all, ed_insert_char, ed_format_dialog, ed_change_case, hx_toggle, ed_undo, ed_redo, cmd_goto
+        .word ed_select_all, ed_insert_char, ed_format_dialog, ed_change_case, hx_toggle, ed_undo, ed_redo, cmd_goto, ed_stats
 
 cmd_cut:        jmp ed_cut
 cmd_copy:

@@ -11,7 +11,8 @@
 ; The history is two stacks of records in one 64 KB block of attic: undo grows up from the bottom,
 ; redo down from the top. Old text stays in slots from the document's own pool, so history can
 ; run the document out of memory. That's never allowed to stop an edit: running out of slots, or
-; of room for records, forgets the history, and nothing more is logged until the next command.
+; of room for records, gives up the oldest groups first. Only if the command being logged is all
+; that's left does the history go, and then nothing more is logged until the next command.
 ;
 ; A group of records, starting with a UE_G holding the cursor, is what one undo takes back. Every
 ; event starts a new group, unless it continues the typing or deleting of the event before.
@@ -25,8 +26,9 @@ UE_G            = 1                     ; the start of a group. The state before
                                         ;   +4 selected, +5 anchor line, +7 anchor column, +8 flags
 UE_W            = 2                     ; +1 line, +3 the slot it had
 UE_I            = 3                     ; +1 line, +3 how many: they were inserted
-UE_R            = 4                     ; +1 line, +3 how many: they were removed, and their
-                                        ;   slots are the words under this record, in line order
+UE_R            = 4                     ; +1 line, +3 how many: they were removed. The record,
+                                        ;   then their slots as words in line order, then the
+                                        ;   record again: it can be read from either end.
 
 UE_F_PET        = 1                     ; flags: doc_pet
 UE_F_EOL        = 2                     ;   doc_eol, 2 bits
@@ -59,6 +61,12 @@ ue_cnt:         .word 0
 ue_i:           .word 0
 ue_w:           .word 0
 ue_free:        .word 0
+ue_gbase:       .word 0                 ; where the group being logged starts: what's below can go
+ue_o:           .word 0
+ue_e:           .word 0
+ue_span:        .word 0                 ; (l_ue_drop's own: it can run in the middle of anything)
+ue_di:          .word 0
+ue_dcnt:        .word 0
 
 ;---------------------------------------------------------------------------------------
 ; the stacks
@@ -196,8 +204,11 @@ l_ue_fg:
 l_ue_fg_word:
         lda ue_cnt
         ora ue_cnt+1
-        beq l_ue_fg
-        ldy #2
+        bne +
+        ldy #UE_REC                     ; (the R's other copy)
+        jsr ue_pop
+        bra l_ue_fg
++        ldy #2
         jsr ue_pop
         lda ue_rec
         ldx ue_rec+1
@@ -216,6 +227,9 @@ ue_reset:
         jsr l_ue_forget
         lda #1
         jsr l_ue_forget
+        lda #0
+        sta ue_gbase
+        sta ue_gbase+1
 l_ue_stop:
         lda #1
         sta ue_off
@@ -223,19 +237,208 @@ l_ue_stop:
         sta ue_kind
         rts
 
-; the memory's needed. Carry clear if there was any history to give up.
+; Slots are needed: give up some history. Carry clear if there was any to give up. Redo first,
+; then the oldest undo group; the group being logged only if it's all there is.
 ue_reclaim:
-        lda #0
-        sta ue_stk
-        jsr l_ue_empty
-        bcc +
         lda #1
         sta ue_stk
         jsr l_ue_empty
+        bcs +
+        lda #1
+        jsr l_ue_forget
+        clc
+        rts
++       jsr l_ue_drop
+        bcc l_ue_rc_end
+        lda #0
+        sta ue_stk
+        jsr l_ue_empty
         bcs l_ue_rc_end
-+       jsr ue_reset
+        jsr ue_reset
         clc
 l_ue_rc_end:
+        rts
+
+; A/X = an offset in the block: its record -> ue_rec
+l_ue_read_at:
+        jsr l_ue_set_p
+        ldy #0
+        ldz #0
+-       lda [ue_p],z
+        sta ue_rec,y
+        inz
+        iny
+        cpy #UE_REC
+        bne -
+        ldz #0
+        rts
+
+; ue_o = a record: ue_o = the one after it. ue_rec = this one.
+l_ue_next:
+        lda ue_o
+        ldx ue_o+1
+        jsr l_ue_read_at
+        lda ue_rec
+        cmp #UE_R
+        bne l_ue_nx_one
+        ; an R: the record twice, and a word a line
+        lda ue_rec+3
+        asl
+        sta ue_span
+        lda ue_rec+4
+        rol
+        sta ue_span+1
+        clc
+        lda ue_o
+        adc ue_span
+        sta ue_o
+        lda ue_o+1
+        adc ue_span+1
+        sta ue_o+1
+        clc
+        lda ue_o
+        adc #UE_REC
+        sta ue_o
+        bcc l_ue_nx_one
+        inc ue_o+1
+l_ue_nx_one:
+        clc
+        lda ue_o
+        adc #UE_REC
+        sta ue_o
+        bcc +
+        inc ue_o+1
++       rts
+
+; Give up the oldest undo group, unless it's the group being logged. Carry clear if it went.
+l_ue_drop:
+        lda ue_sp
+        ora ue_sp+1
+        beq l_ue_dr_no
+        ; where does it end? At the next UE_G, or the top.
+        lda #UE_REC                     ; (past its own UE_G)
+        sta ue_o
+        lda #0
+        sta ue_o+1
+l_ue_dr_find:
+        #CMP16 ue_o, ue_sp
+        bcs l_ue_dr_end
+        lda ue_o
+        ldx ue_o+1
+        jsr l_ue_read_at
+        lda ue_rec
+        cmp #UE_G
+        beq l_ue_dr_end
+        jsr l_ue_next
+        bra l_ue_dr_find
+l_ue_dr_end:
+        lda ue_o
+        sta ue_e
+        lda ue_o+1
+        sta ue_e+1
+        #CMP16 ue_gbase, ue_e
+        bcs l_ue_dr_free
+l_ue_dr_no:
+        sec
+        rts
+l_ue_dr_free:
+        ; its slots go back
+        lda #UE_REC
+        sta ue_o
+        lda #0
+        sta ue_o+1
+l_ue_dr_rec:
+        #CMP16 ue_o, ue_e
+        bcs l_ue_dr_move
+        lda ue_o
+        sta ue_di
+        lda ue_o+1
+        sta ue_di+1
+        jsr l_ue_next
+        lda ue_rec
+        cmp #UE_W
+        bne +
+        lda ue_rec+3
+        ldx ue_rec+4
+        jsr buf_free
+        bra l_ue_dr_rec
++       cmp #UE_R
+        bne l_ue_dr_rec
+        lda ue_rec+3
+        sta ue_dcnt
+        lda ue_rec+4
+        sta ue_dcnt+1
+l_ue_dr_word:
+        lda ue_dcnt
+        ora ue_dcnt+1
+        beq l_ue_dr_rec
+        clc
+        lda ue_di
+        adc #UE_REC
+        sta ue_di
+        bcc +
+        inc ue_di+1
++       lda ue_di
+        ldx ue_di+1
+        jsr l_ue_set_p
+        ldz #1
+        lda [ue_p],z
+        tax
+        dez
+        lda [ue_p],z
+        jsr buf_free
+        lda ue_di                        ; (the words follow on: one record's width back for the next)
+        sec
+        sbc #UE_REC - 2
+        sta ue_di
+        bcs +
+        dec ue_di+1
++       lda ue_dcnt
+        bne +
+        dec ue_dcnt+1
++       dec ue_dcnt
+        bra l_ue_dr_word
+l_ue_dr_move:
+        ; the rest moves down. (The DMAgic copies upwards, so that doesn't overlap badly.)
+        sec
+        lda ue_sp
+        sbc ue_e
+        sta tmp5
+        lda ue_sp+1
+        sbc ue_e+1
+        sta tmp5+1
+        ora tmp5
+        beq l_ue_dr_done
+        lda ue_e
+        sta ptr1
+        lda ue_e+1
+        sta ptr1+1
+        lda #BUF_T_UNDO
+        sta ptr1+2
+        sta ptr2+2
+        lda #8
+        sta ptr1+3
+        sta ptr2+3
+        lda #0
+        sta ptr2
+        sta ptr2+1
+        jsr dma_copy_far
+l_ue_dr_done:
+        sec
+        lda ue_sp
+        sbc ue_e
+        sta ue_sp
+        lda ue_sp+1
+        sbc ue_e+1
+        sta ue_sp+1
+        sec
+        lda ue_gbase
+        sbc ue_e
+        sta ue_gbase
+        lda ue_gbase+1
+        sbc ue_e+1
+        sta ue_gbase+1
+        clc
         rts
 
 ; the target stack has no room for what's next: forget it, and log no more of this command
@@ -261,7 +464,14 @@ l_ue_room:
         bne +
         lda ue_free
         cmp ue_need
-+       bcc l_ue_full
++       bcs l_ue_ro_ok
+        ; logging undo, the oldest of it can make room
+        lda ue_tgt
+        bne l_ue_full
+        jsr l_ue_drop
+        bcc l_ue_room
+        jmp l_ue_full
+l_ue_ro_ok:
         clc
         rts
 
@@ -288,6 +498,10 @@ l_ue_ready:
         jsr l_ue_forget
         jsr l_ue_room_rec
         bcs l_ue_rd_no
+        lda ue_sp
+        sta ue_gbase
+        lda ue_sp+1
+        sta ue_gbase+1
         ldx #UE_REC - 1
 -       lda ue_cg,x
         sta ue_rec,x
@@ -333,10 +547,14 @@ ue_log_write:
 l_ue_lw_new:
         jsr l_ue_room_rec
         bcs l_ue_lw_end
+l_ue_lw_alloc:
         jsr l_buf_alloc_raw
         bcc +
-        jsr ue_reclaim                  ; (the edit will use the old slot, and it's the last)
-        bra l_ue_lw_end
+        jsr ue_reclaim
+        bcs l_ue_lw_end                 ; (no history left: the edit uses the line's own slot)
+        lda ue_off
+        bne l_ue_lw_end
+        bra l_ue_lw_alloc
 +       sta l_buf_w
         stx l_buf_w+1
         ; the line gets the fresh slot, the history its old one
@@ -399,7 +617,7 @@ ue_log_lines:
         bcs l_ue_ll_full
         clc
         lda ue_need
-        adc #UE_REC
+        adc #UE_REC * 2
         sta ue_need
         bcc +
         inc ue_need+1
@@ -414,6 +632,9 @@ l_ue_ll_no:
         sec
         rts
 l_ue_ll_go:
+        jsr l_ue_ll_head
+        ldy #UE_REC
+        jsr ue_push
         lda ue_a
         sta ue_i
         lda ue_x
@@ -442,6 +663,12 @@ l_ue_ll_word:
 +       dec ue_cnt
         bra l_ue_ll_word
 l_ue_ll_rec:
+        jsr l_ue_ll_head
+        ldy #UE_REC
+        jsr ue_push
+        clc
+        rts
+l_ue_ll_head:
         lda #UE_R
         sta ue_rec
         lda ue_a
@@ -452,9 +679,6 @@ l_ue_ll_rec:
         sta ue_rec+3
         lda l_buf_n+1
         sta ue_rec+4
-        ldy #UE_REC
-        jsr ue_push
-        clc
         rts
 
 ;---------------------------------------------------------------------------------------
@@ -567,6 +791,10 @@ l_ue_ev_more:
 l_ue_ev_group:
         lda #1
         sta ue_new
+        lda ue_sp
+        sta ue_gbase
+        lda ue_sp+1
+        sta ue_gbase+1
         phx
         jsr l_ue_capture
         plx
@@ -630,6 +858,10 @@ l_ue_run:
         sta ue_off
         sta ue_new
         jsr l_ue_capture
+        lda ue_sp
+        sta ue_gbase
+        lda ue_sp+1
+        sta ue_gbase+1
         jsr l_ue_room_rec
         bcs l_ue_ru_next
         ldx #UE_REC - 1
@@ -680,8 +912,13 @@ l_ue_ru_next:
 l_ue_ru_r:
         lda ue_cnt
         ora ue_cnt+1
-        beq l_ue_ru_next
-        lda ue_i
+        bne +
+        lda ue_src                      ; (the R's other copy)
+        sta ue_stk
+        ldy #UE_REC
+        jsr ue_pop
+        jmp l_ue_ru_next
++        lda ue_i
         bne +
         dec ue_i+1
 +       dec ue_i
@@ -818,6 +1055,10 @@ l_ue_rg_read:
         lda ed_line
         ldx ed_line+1
         jsr buf_read
+        lda ue_sp
+        sta ue_gbase
+        lda ue_sp+1
+        sta ue_gbase+1
         lda #0
         sta ed_dirty
         sta ue_tgt

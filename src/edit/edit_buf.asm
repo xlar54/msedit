@@ -132,11 +132,11 @@ buf_clear_doc:
 
 ; -> A/X = a slot, carry set if there are none left. The undo history gives way if it must.
 buf_alloc:
-        jsr l_buf_alloc_raw
+-       jsr l_buf_alloc_raw
         bcc +
         jsr ue_reclaim
-        bcs +
-        jmp l_buf_alloc_raw
+        bcc -
+        sec
 +       rts
 
 l_buf_alloc_raw:
@@ -204,11 +204,11 @@ buf_room:
         sta l_buf_n+1
 ; carry set unless there are l_buf_n slots free. The undo history gives way if it must.
 buf_room_n:
-        jsr l_buf_room
+-       jsr l_buf_room
         bcc +
         jsr ue_reclaim
-        bcs +
-        jmp l_buf_room
+        bcc -
+        sec
 +       rts
 
 l_buf_room:

@@ -724,6 +724,194 @@ l_t_cc_back:
         rts
 
 ;---------------------------------------------------------------------------------------
+; Options > Statistics
+;---------------------------------------------------------------------------------------
+l_st_dlg:
+        #DLG 12, 36, l_st_t, 0
+        #DLG_LABEL 2, 4, l_st_l0
+        #DLG_LABEL 2, 22, l_st_n0
+        #DLG_LABEL 3, 4, l_st_l1
+        #DLG_LABEL 3, 22, l_st_n1
+        #DLG_LABEL 4, 4, l_st_l2
+        #DLG_LABEL 4, 22, l_st_n2
+        #DLG_LABEL 6, 4, l_st_l3
+        #DLG_LABEL 6, 22, l_st_n3
+        #DLG_HLINE 8
+        #DLG_BUTTON 9, DLG_AUTO, l_u_ok, ID_OK, 1
+        #DLG_END
+l_st_t:         .null "Statistics"
+l_st_l0:        .null "Lines"
+l_st_l1:        .null "Words"
+l_st_l2:        .null "Characters"
+l_st_l3:        .null "Room for lines"
+l_st_n0:        .fill 9
+l_st_n1:        .fill 9
+l_st_n2:        .fill 9
+l_st_n3:        .fill 9
+l_st_counting:  .null " Counting..."
+l_st_v:         .fill 3                 ; the number being written
+l_st_words:     .fill 3
+l_st_li:        .word 0
+l_st_len:       .byte 0
+l_st_in:        .byte 0                 ; inside a word
+l_st_d:         .byte 0
+l_st_lead:      .byte 0
+; powers of ten, for writing numbers of up to eight digits
+l_st_p0:        .byte <10000000, <1000000, <100000, <10000, <1000, <100, <10, <1
+l_st_p1:        .byte >10000000, >1000000, >100000, >10000, >1000, >100, >10, >1
+l_st_p2:        .byte `10000000, `1000000, `100000, `10000, `1000, `100, `10, `1
+
+; l_st_v -> eight characters at X in the l_st_n buffers, right aligned
+l_st_number:
+        lda #1
+        sta l_st_lead
+        ldy #0
+l_st_nm_digit:
+        lda #0
+        sta l_st_d
+-       sec
+        lda l_st_v
+        sbc l_st_p0,y
+        pha
+        lda l_st_v+1
+        sbc l_st_p1,y
+        pha
+        lda l_st_v+2
+        sbc l_st_p2,y
+        bcc +
+        sta l_st_v+2
+        pla
+        sta l_st_v+1
+        pla
+        sta l_st_v
+        inc l_st_d
+        bra -
++       pla
+        pla
+        lda l_st_d
+        bne +
+        cpy #7
+        beq +
+        lda l_st_lead
+        beq +
+        lda #32
+        bra ++
++       lda #0
+        sta l_st_lead
+        lda l_st_d
+        clc
+        adc #'0'
++       sta l_st_n0,x
+        inx
+        iny
+        cpy #8
+        bne l_st_nm_digit
+        lda #0
+        sta l_st_n0,x
+        rts
+
+ed_stats:
+        jsr ed_flush
+        lda #<l_st_counting
+        ldx #>l_st_counting
+        jsr ed_show_status
+        jsr tui_cursor_off
+        ; the words: runs of anything but spaces and control codes
+        lda #0
+        sta l_st_words
+        sta l_st_words+1
+        sta l_st_words+2
+        sta l_st_li
+        sta l_st_li+1
+l_st_line:
+        #CMP16 l_st_li, buf_lines
+        bcs l_st_counted
+        lda l_st_li
+        ldx l_st_li+1
+        jsr buf_slot
+        jsr buf_slotptr
+        ldz #0
+        lda [ed_lp],z
+        tax
+        stz l_st_in                     ; (Z is 0)
+        beq l_st_next
+        ldz #1
+l_st_byte:
+        lda [ed_lp],z
+        cmp #33
+        bcc l_st_space
+        cmp #$A0                        ; (PETSCII's shifted space)
+        beq l_st_space
+        lda l_st_in
+        bne l_st_more
+        inc l_st_in
+        inc l_st_words
+        bne l_st_more
+        inc l_st_words+1
+        bne l_st_more
+        inc l_st_words+2
+        bra l_st_more
+l_st_space:
+        lda #0
+        sta l_st_in
+l_st_more:
+        inz
+        dex
+        bne l_st_byte
+        ldz #0
+l_st_next:
+        inc l_st_li
+        bne l_st_line
+        inc l_st_li+1
+        bra l_st_line
+l_st_counted:
+        ; the lines
+        lda buf_lines
+        sta l_st_v
+        lda buf_lines+1
+        sta l_st_v+1
+        lda #0
+        sta l_st_v+2
+        ldx #0
+        jsr l_st_number
+        lda l_st_words
+        sta l_st_v
+        lda l_st_words+1
+        sta l_st_v+1
+        lda l_st_words+2
+        sta l_st_v+2
+        ldx #9
+        jsr l_st_number
+        ; the characters: the bytes as they'd be saved, line ends included
+        jsr hx_resync
+        lda hx_size
+        sta l_st_v
+        lda hx_size+1
+        sta l_st_v+1
+        lda hx_size+2
+        sta l_st_v+2
+        ldx #18
+        jsr l_st_number
+        ; the lines there's room for: the slots free
+        lda #$FF
+        sta l_buf_n
+        sta l_buf_n+1
+        jsr l_buf_room
+        lda l_buf_w
+        sta l_st_v
+        lda l_buf_w+1
+        sta l_st_v+1
+        lda #0
+        sta l_st_v+2
+        ldx #27
+        jsr l_st_number
+        lda #RF_TEXT
+        tsb ed_rf
+        lda #<l_st_dlg
+        ldx #>l_st_dlg
+        jmp tui_dialog
+
+;---------------------------------------------------------------------------------------
 ; the character map
 ;---------------------------------------------------------------------------------------
 ed_insert_char:

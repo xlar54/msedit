@@ -33,6 +33,7 @@ l_v_line:       .word 0
 l_v_prev:       .byte 0
 l_v_glyph:      .byte 0
 l_v_t:          .byte 0
+l_v_mod:        .byte 0                 ; ed_modified, as the title shows it
 
 ; selected text is the text colours the other way round
 ed_set_sel_attr:
@@ -107,7 +108,13 @@ l_v_fv_h:
 
 ; everything ed_rf asks for, then the status bar and the cursor
 ed_refresh:
-        lda hx_on
+        ; the title's * for unsaved changes
+        lda ed_modified
+        cmp l_v_mod
+        beq +
+        lda #RF_FRAME
+        tsb ed_rf
++       lda hx_on
         beq +
         jmp hx_refresh
 +       jsr ed_fix_view
@@ -179,6 +186,8 @@ ed_draw_frame:
 +       lda #<l_v_untitled
         ldx #>l_v_untitled
 +       jsr tui_strlen
+        clc
+        adc ed_modified                 ; (and its *)
         sta l_v_t
         sec
         lda #TUI_COLS
@@ -193,7 +202,12 @@ ed_draw_frame:
         lda tui_str
         ldx tui_str+1
         jsr tui_puts
-        lda #32
+        lda ed_modified
+        sta l_v_mod
+        beq +
+        lda #'*'
+        jsr tui_putc
++       lda #32
         jmp tui_putc
 
 ed_draw_text:
