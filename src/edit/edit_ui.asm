@@ -1152,7 +1152,8 @@ ed_key:
         and #KM_MEGA
         beq +
         jmp l_u_mega
-+       lda hx_on
++       jsr l_u_type_hide
+        lda hx_on
         beq +
         jmp hx_key
 +       lda tui_ev_mods
@@ -1222,6 +1223,27 @@ ed_toggle_insert:
         eor #1
         sta ed_overtype
         rts
+
+; typing hides the mouse pointer, so that it isn't in the way of the text
+l_u_type_hide:
+        lda tui_ev_mods
+        and #KM_CTRL
+        bne l_u_th_end
+        lda tui_ev_key
+        cmp #32
+        bcs l_u_th_hide
+        ldx #l_u_th_n - 1
+-       cmp l_u_th_keys,x
+        beq l_u_th_hide
+        dex
+        bpl -
+l_u_th_end:
+        rts
+l_u_th_hide:
+        jmp tui_pointer_hide
+l_u_th_keys:
+        .byte TK_ENTER, TK_BKSP, TK_DEL, TK_TAB, TK_BTAB, TK_INS
+l_u_th_n = * - l_u_th_keys
 
 ; MEGA+letter: menus and the clipboard
 l_u_mega:

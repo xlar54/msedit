@@ -66,3 +66,7 @@ Library
 - Running out of slots or history space forgets the whole history, not just the oldest part.
 - After an undo the document always counts as changed, even if it's back to what was saved.
 - New and Open clear the history, and it isn't kept across files.
+
+## Mouse pointer
+
+- [ ] On real hardware, check `TUI_HIDE_SLOP` (3 mouse counts) against a real mouse's jitter: the pointer shouldn't come back while typing, and shouldn't need much of a nudge.

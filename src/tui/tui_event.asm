@@ -10,6 +10,9 @@
 ;   tui_cursor_off
 ;   tui_cursor_big   0 = underline (insert), 1 = block (overtype)
 ;   tui_cursor_ink   colour of the cursor
+;   tui_pointer_hide hide the mouse pointer, while typing say. A click brings it back, or moving
+;                    the mouse TUI_HIDE_SLOP counts from where it was, which a real mouse's jitter
+;                    shouldn't reach.
 ;
 ; Event:
 ;   tui_ev           EV_KEY, EV_DOWN, EV_UP, EV_DRAG (moved to another cell, button down),
@@ -102,6 +105,8 @@ tui_dbg_pos:    .byte 0
 tui_dbg_len:    .byte 0
 tui_dbg_q:      .fill 256
 
+TUI_HIDE_SLOP   = 3                     ; mouse counts that don't bring back a hidden pointer
+
 l_tev_frame:    .byte 0                 ; last frame the mouse was read
 l_tev_pend:     .byte 0                 ; events still to report this frame (bits below)
 l_tev_lheld:    .byte 0
@@ -114,6 +119,9 @@ l_tev_dbgbtn:   .byte 0
 l_tev_dbgold:   .byte 0
 l_tev_wait:     .byte 0
 l_tev_ptr_on:   .byte 0
+l_tev_hidden:   .byte 0                 ; tui_pointer_hide hid it
+l_tev_hx:       .word 0                 ; ...with the mouse here
+l_tev_hy:       .byte 0
 l_tev_altdown:  .byte 0
 l_tev_altused:  .byte 0
 l_tev_curon:    .byte 0                 ; the application wants a cursor
@@ -463,7 +471,7 @@ l_tev_mv:
         sta l_tev_oldx+1
         lda mouse_y
         sta l_tev_oldy
-        jsr l_tev_place_ptr
+        jsr l_tev_move_ptr
         ; cell
         lda mouse_x+1                   ; col = x / 4
         lsr
@@ -585,6 +593,60 @@ l_tev_ensure_ptr:
         lda l_tev_ptr_on
         beq l_tev_place_ptr
         rts
+
+tui_pointer_hide:
+        lda l_tev_ptr_on
+        beq l_tev_ph_end
+        lda #0
+        sta l_tev_ptr_on
+        lda #1
+        sta l_tev_hidden
+        lda mouse_x
+        sta l_tev_hx
+        lda mouse_x+1
+        sta l_tev_hx+1
+        lda mouse_y
+        sta l_tev_hy
+        ldx #TUI_SPR_OUTLINE
+        jsr hws_off
+        ldx #TUI_SPR_FILL
+        jsr hws_off
+l_tev_ph_end:
+        rts
+
+; the mouse moved. A pointer hidden for typing stays hidden until it's moved more than a jitter.
+l_tev_move_ptr:
+        lda l_tev_hidden
+        beq l_tev_place_ptr
+        sec
+        lda mouse_x
+        sbc l_tev_hx
+        tax
+        lda mouse_x+1
+        sbc l_tev_hx+1
+        bpl +
+        ; moved left: make the distance positive. More than 255 is far enough.
+        cmp #$FF
+        bne l_tev_place_ptr
+        txa
+        eor #$FF
+        inc a
+        beq l_tev_place_ptr             ; (exactly -256)
+        tax
+        lda #0
++       bne l_tev_place_ptr
+        cpx #TUI_HIDE_SLOP
+        bcs l_tev_place_ptr
+        sec
+        lda mouse_y
+        sbc l_tev_hy
+        bcs +
+        eor #$FF
+        inc a
++       cmp #TUI_HIDE_SLOP
+        bcs l_tev_place_ptr
+        rts
+
 ; show the pointer (first movement) and put it where the mouse is
 l_tev_place_ptr:
         lda mouse_x
@@ -611,6 +673,8 @@ l_tev_place_ptr:
         bne +
         lda #1
         sta l_tev_ptr_on
+        lda #0
+        sta l_tev_hidden
         ldx #TUI_SPR_OUTLINE
         jsr hws_on
         ldx #TUI_SPR_FILL
