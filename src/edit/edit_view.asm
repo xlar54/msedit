@@ -10,6 +10,7 @@ ED_BAR_COL      = 79
 ED_HBAR_ROW     = 23
 ED_STATUS_ROW   = 24
 ED_DIVIDER_COL  = 62
+ED_FORMAT_COL   = 64
 ED_POS_COL      = 70
 
 ed_attr_text:   .byte $17               ; grey on blue
@@ -23,13 +24,14 @@ ed_name:        .fill 17                ; the file's name as shown, "" = not nam
 l_v_untitled:   .null "Untitled"
 l_v_status1:    .null " MSEdit   <F1=Help> ALT = menus"
 l_v_menubar:    .null " F1=Help   RETURN=Display Menu   ESC=Cancel   Arrows=Next Item"
-l_v_fhelp:      .null " F1=Help ",$B3," "
+l_v_fhelp:      .null " F1=Help ",TG_VLINE," "
 l_v_i:          .byte 0
 l_v_c0:         .byte 0                 ; selected columns on this row: c0 <= col < c1
 l_v_c1:         .byte 0
 l_v_len:        .byte 0
 l_v_line:       .word 0
 l_v_prev:       .byte 0
+l_v_glyph:      .byte 0
 l_v_t:          .byte 0
 
 ; selected text is the text colours the other way round
@@ -291,13 +293,25 @@ l_v_dr_chars:
         ldx ed_left
         ldy #ED_W
 l_v_dc:
-        ; selected?
+        ; the glyph, and whether it's a reversed one
+        cpx l_v_len
+        bcs l_v_dc_blank
+        lda ed_rowbuf,x
+        jsr ed_glyph
+        bra l_v_dc_got
+l_v_dc_blank:
+        lda #32
+        clc
+l_v_dc_got:
+        sta l_v_glyph
         lda #0
+        rol
+        ; selected? A reversed character inverts that too
         cpx l_v_c0
         bcc +
         cpx l_v_c1
         bcs +
-        lda #1
+        eor #1
 +       cmp l_v_prev
         beq +
         sta l_v_prev
@@ -309,13 +323,7 @@ l_v_dc_plain:
         lda ed_attr_text
 l_v_dc_attr:
         jsr tui_setattr
-+       cpx l_v_len
-        bcs l_v_dc_blank
-        lda ed_rowbuf,x
-        bra l_v_dc_put
-l_v_dc_blank:
-        lda #32
-l_v_dc_put:
++       lda l_v_glyph
         jsr tui_putc
         inx
         dey
@@ -397,12 +405,15 @@ ed_draw_status:
         ; a mark for overtype
         lda ed_overtype
         beq +
-        ldx #ED_STATUS_ROW
-        ldy #ED_DIVIDER_COL + 2
-        jsr tui_goto
         lda #'O'
         jsr tui_putc
-+       ldx #ED_STATUS_ROW
++       ; the document's format
+        ldx #ED_STATUS_ROW
+        ldy #ED_FORMAT_COL
+        jsr tui_goto
+        jsr ed_format_name
+        jsr tui_puts
+        ldx #ED_STATUS_ROW
         ldy #ED_POS_COL
         jsr tui_goto
         clc

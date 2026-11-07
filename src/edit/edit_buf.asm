@@ -103,6 +103,27 @@ buf_init:
         ldy #BUF_T_LINES
         jmp buf_put
 
+; an empty document, keeping what's on the clipboard
+buf_clear_doc:
+        lda buf_lines
+        sta l_buf_n
+        lda buf_lines+1
+        sta l_buf_n+1
+        lda #0
+        tax
+        jsr buf_free_lines
+        lda #1
+        sta buf_lines
+        lda #0
+        sta buf_lines+1
+        jsr buf_alloc_empty
+        sta l_buf_w
+        stx l_buf_w+1
+        lda #0
+        tax
+        ldy #BUF_T_LINES
+        jmp buf_put
+
 ; -> A/X = a slot, carry set if there are none left
 buf_alloc:
         lda buf_nfree

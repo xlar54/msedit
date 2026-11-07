@@ -76,7 +76,8 @@ ed_load_file:
         bcc l_fl_opened
         jmp l_fl_show_ds
 l_fl_opened:
-        ; the first block is in KS_BUF. Replace the document.
+        ; the first block is in KS_BUF, to judge its format by. Replace the document.
+        jsr ed_detect_format
         jsr ed_new_doc
         lda #0
         sta doc_eol
@@ -89,6 +90,17 @@ l_fl_opened:
 l_fl_loop:
         jsr kst_getc
         bcs l_fl_end_of_file
+        ldx doc_pet
+        beq l_fl_ascii
+        ; PETSCII: CR ends a line and every other byte is a character, tabs and LFs included
+        cmp #13
+        bne l_fl_plain
+        lda #1
+        sta doc_eol
+        jsr l_fl_newline
+        bcc l_fl_loop
+        jmp l_fl_toobig
+l_fl_ascii:
         cmp #10
         bne l_fl_notlf
         lda l_fl_lastcr

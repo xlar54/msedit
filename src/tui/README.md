@@ -9,7 +9,9 @@ keyboard and mouse driven. It knows nothing about the application using it.
 |---|---|
 | `tui_zp.asm` | Base-page variables |
 | `tui_screen.asm` | Video mode, cell output, boxes, shadows, scroll bars, saving and restoring the screen |
-| `tui_font.asm` | The CP437 font |
+| `tui_font.asm` | The CP437 font, for `TUI_CHARSET = 0` (the default) |
+| `tui_font_mixed.asm`, `tui_petscii.asm` | For `TUI_CHARSET = 1`: ASCII and lines in the same style, PETSCII graphics from ROM, and `tui_pet_glyph` to show PETSCII bytes |
+| `tui_charmap.asm` | Pick any of 256 characters from a grid |
 | `tui_event.asm` | One event stream for keyboard and mouse, the pointer, the text cursor |
 | `tui_menu.asm` | Menu bar and drop-down menus |
 | `tui_dialog.asm` | Dialogs from a table: labels, text fields, check boxes, radio buttons, buttons, lists, frames; message boxes |
@@ -86,6 +88,7 @@ The file dialog
 ```
         ; at boot, first thing, before #TAKEOVER:
         jsr kst_capture
+        sei                             ; if you use kstream before #TAKEOVER too
         ...
         ; the name to start with: "*" lists everything
         lda #'*'
@@ -122,6 +125,20 @@ Memory
 
 Menus and dialogs nest, each taking one saved-screen level. `tui_push` and `tui_pop` do the same for
 your own overlays.
+
+Character sets
+--------------
+
+Define `TUI_CHARSET` before including the TUI, and include the matching font.
+
+| | `0` (default) | `1` |
+|---|---|---|
+| Font | All of CP437 (`tui_font.asm`, 2 KB) | ASCII and lines (`tui_font_mixed.asm`, 904 bytes), plus PETSCII graphics from the ROM font |
+| Good for | PC text, an ANSI terminal | MEGA65 text, PETSCII |
+| Extra include | | `tui_petscii.asm` |
+
+Either way, ASCII 32-126 are at their usual codes and `TG_` names the widgets' glyphs, so strings and
+widgets work the same.
 
 Attributes
 ----------

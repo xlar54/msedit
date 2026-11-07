@@ -6,21 +6,23 @@ Test on real hardware first
 
 Everything so far has run only in Xemu. Most likely to differ, in this order:
 
-1. **Drives and directories.** Xemu can't test DIR-type directories. On a CMD drive or sd2iec, check
+1. **The ROM font.** Graphics are read from `$29000`. Check PET-G and PET-L on real hardware, and with
+   other ROM versions, against what BASIC shows.
+2. **Drives and directories.** Xemu can't test DIR-type directories. On a CMD drive or sd2iec, check
    the type column, going in and up, and saving and opening in a subdirectory. On any drive, check that
    choosing an absent drive says so, without hanging.
-2. **File access.** `MEGA65_NOTES.md` warns that KERNAL I/O after a takeover can behave differently
+3. **File access.** `MEGA65_NOTES.md` warns that KERNAL I/O after a takeover can behave differently
    on hardware. Try Open, Save, Save As over an existing file, and a write-protected disk. Check what
    the rename-to-itself test replies, and saving to a full disk: the old file must survive, and
    `MSEDITSAVE.TMP` must be gone afterwards.
-3. **Exit to BASIC.** Check READY, that typing works, and the font and colours. The font pointer is
+4. **Exit to BASIC.** Check READY, that typing works, and the font and colours. The font pointer is
    restored from the value captured at boot; the IRQ state comes from IOINIT.
-4. **The keyboard.** The test queue goes through the key mapping but not the `$D610` and `$D611`
+5. **The keyboard.** The test queue goes through the key mapping but not the `$D610` and `$D611`
    registers. `private/tools/edit_keyprobe.py` has checked the cursor keys and SHIFT in Xemu. Check
    ALT tapped alone, MEGA+letter, CTRL+letter, the cursor keys, and SHIFT and CTRL with each of them.
-5. **The mouse.** The queue bypasses `lib/mouse.asm`, so the real mouse hasn't been exercised here.
+6. **The mouse.** The queue bypasses `lib/mouse.asm`, so the real mouse hasn't been exercised here.
    Check the pointer's speed and its position, and a click.
-6. **Full Colour Mode at 80 columns.** Check for flicker or display errors, and that the sprites line up
+7. **Full Colour Mode at 80 columns.** Check for flicker or display errors, and that the sprites line up
    with the text cells.
 
 Features
@@ -33,7 +35,9 @@ Features
 - [ ] `MSEDIT.CFG` goes in the current directory of drive 8, which browsing can change.
 - [ ] Creating and removing subdirectories (`MD`, `RD`, BASIC's `MKDIR`).
 - [ ] CMD partitions (`CP`), and identifying drives with `M-R` if per-drive behaviour is ever needed.
-- [ ] Characters above 127 from the keyboard: the queue gives Latin-1, the font is CP437.
+- [ ] Characters above 127 from the keyboard: the queue gives Latin-1.
+- [ ] Finding graphics: Find takes what's typed, so only text.
+- [ ] Showing PETSCII colour codes as colours.
 - [ ] Hold a menu's letter with ALT: not possible from the queue (ALT+F sends nothing). A matrix scan
       could do it.
 - [ ] Help as a window to switch to with F6, as in the original.

@@ -22,6 +22,8 @@ CMD_STARTED     = 15
 CMD_KEYBOARD    = 16
 CMD_ABOUT       = 17
 CMD_SELALL      = 18
+CMD_CHARMAP     = 19
+CMD_FORMAT      = 20
 
 ed_menus:
         .word l_u_mfile
@@ -78,6 +80,7 @@ l_u_edit_items:
         #ITEM l_u_i_clear, l_u_s_clear, l_u_d_clear, CMD_CLEAR
         #DIVIDER
         #ITEM l_u_i_selall, l_u_s_selall, l_u_d_selall, CMD_SELALL
+        #ITEM l_u_i_charmap, l_u_s_charmap, l_u_d_charmap, CMD_CHARMAP
         .word 0
 l_u_search_items:
         #ITEM l_u_i_find, 0, l_u_d_find, CMD_FIND
@@ -86,6 +89,7 @@ l_u_search_items:
         .word 0
 l_u_options_items:
         #ITEM l_u_i_display, 0, l_u_d_display, CMD_DISPLAY
+        #ITEM l_u_i_format, 0, l_u_d_format, CMD_FORMAT
         .word 0
 l_u_help_items:
         #ITEM l_u_i_started, 0, l_u_d_started, CMD_STARTED
@@ -104,6 +108,11 @@ l_u_i_cut:      .null "Cu&t"
 l_u_i_copy:     .null "&Copy"
 l_u_i_paste:    .null "&Paste"
 l_u_i_clear:    .null "Cl&ear"
+l_u_i_charmap:  .null "&Insert Character..."
+l_u_s_charmap:  .null "MEGA+I"
+l_u_d_charmap:  .null "Picks a character from a table of them all"
+l_u_i_format:   .null "Text &Format..."
+l_u_d_format:   .null "Chooses ASCII or PETSCII for this document"
 l_u_i_selall:   .null "Select &All"
 l_u_s_selall:   .null "MEGA+A"
 l_u_d_selall:   .null "Selects the whole document"
@@ -345,7 +354,7 @@ l_u_cmds:
         .word cmd_cut, cmd_copy, cmd_paste, cmd_clear
         .word cmd_find, cmd_repeat, cmd_change
         .word cmd_display, cmd_started, cmd_keyboard, cmd_about
-        .word ed_select_all
+        .word ed_select_all, ed_insert_char, ed_format_dialog
 
 cmd_cut:        jmp ed_cut
 cmd_copy:
@@ -384,6 +393,7 @@ cmd_new:
         lda #0
         sta ed_name
         sta doc_eol
+        sta doc_pet
 +       rts
 
 cmd_exit:
@@ -540,6 +550,7 @@ ed_seed_find:
         bcs l_u_sf_term
         jsr ed_char_at
         bcc l_u_sf_term
+        jsr ed_shown_byte
         sta ed_find,y
         inx
         iny
@@ -568,6 +579,7 @@ l_u_sf_word:
         bcc l_u_sf_term
         jsr ed_is_word
         bcc l_u_sf_term
+        jsr ed_shown_byte
         sta ed_find,y
         inx
         iny
@@ -833,6 +845,7 @@ cmd_about:
 ; the main loop
 ;---------------------------------------------------------------------------------------
 ed_main:
+        jsr buf_init
         jsr ed_new_doc
         lda #<ed_menus
         ldx #>ed_menus
@@ -943,6 +956,7 @@ ed_key:
         cmp #32
         bcc l_u_special
         ; a character
+        jsr ed_typed_byte
         jmp ed_type
 
 l_u_special:
@@ -1017,6 +1031,9 @@ l_u_mega:
 +       cmp #'A'
         bne +
         jmp ed_select_all
++       cmp #'I'
+        bne +
+        jmp ed_insert_char
 +       jsr tui_menu_key
         bcs +
         ldy #1
@@ -1130,6 +1147,7 @@ l_u_prefixed:
         jmp ed_type
 +       cmp #32
         bcc l_u_px_end
+        jsr ed_typed_byte
         jmp ed_type
 l_u_px_notp:
         lda tui_ev_key

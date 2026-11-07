@@ -7,6 +7,8 @@
 ;=======================================================================================
         .cpu "45gs02"
 
+TUI_CHARSET     = 1                     ; ASCII in the bundled style, PETSCII graphics from ROM
+
         .include "platform.asm"
         .include "lib/zp.asm"
         .include "tui/tui_zp.asm"
@@ -26,6 +28,7 @@
 entry:
         cld
         jsr kst_capture
+        sei                             ; (see kst_capture: only the KERNAL's own jobs take IRQs)
         jsr ed_load_settings            ; (the disk access done in the untouched boot state)
         jsr ed_load_help
         #TAKEOVER
@@ -55,14 +58,17 @@ entry:
         .include "tui/tui_dialog.asm"
         .include "tui/tui_file.asm"
         .include "tui/tui_help.asm"
+        .include "tui/tui_petscii.asm"
+        .include "tui/tui_charmap.asm"
 
         .include "edit/edit_buf.asm"
         .include "edit/edit_core.asm"
         .include "edit/edit_view.asm"
         .include "edit/edit_file.asm"
         .include "edit/edit_ui.asm"
+        .include "edit/edit_text.asm"
 
-        .include "tui/tui_font.asm"
+        .include "tui/tui_font_mixed.asm"
 
         .align 256
 ed_buf:         .fill 256               ; the current line

@@ -40,6 +40,9 @@ TUI_SCREEN      = $12000                ; screen RAM, 4000 bytes
 TUI_COLOUR_OFS  = $0800                 ; colour RAM offset: above the KERNAL's 2 KB window
 TUI_LAYER_BASE  = $87F0000              ; attic: saved screens
 TUI_LAYERS      = 8                     ; 8 KB per level
+TUI_CHARSET     = 0                     ; 0 = the whole CP437 font (tui_font.asm); 1 = ASCII and
+                                        ; lines from it plus PETSCII graphics from ROM
+                                        ; (tui_font_mixed.asm, tui_petscii.asm)
         .endweak
 
 TUI_COLS        = 80
@@ -65,7 +68,26 @@ TUI_LMAGENTA    = 13
 TUI_YELLOW      = 14
 TUI_WHITE       = 15
 
-; CP437 glyphs the widgets use
+; the glyphs the widgets use
+        .if TUI_CHARSET == 1
+TG_HLINE        = 1
+TG_VLINE        = 2
+TG_TL           = 3
+TG_TR           = 4
+TG_BL           = 5
+TG_BR           = 6
+TG_LTEE         = 7
+TG_RTEE         = 8
+TG_SHADE        = 9
+TG_BLOCK        = 10
+TG_UP           = 11
+TG_DOWN         = 12
+TG_RIGHT        = 13
+TG_LEFT         = 14
+TG_LLINK        = 15
+TG_RLINK        = 16
+TG_BULLET       = 17
+        .else
 TG_HLINE        = $C4
 TG_VLINE        = $B3
 TG_TL           = $DA
@@ -83,6 +105,7 @@ TG_LEFT         = $1B
 TG_LLINK        = $11
 TG_RLINK        = $10
 TG_BULLET       = $07
+        .endif
 
 tui_r:          .byte 0
 tui_c:          .byte 0
@@ -196,6 +219,9 @@ tui_init:
 
 ; build the eight copies of the font
 l_tui_atlas:
+        .if TUI_CHARSET == 1
+        jsr tui_font_compose
+        .endif
         lda #<TUI_ATLAS
         sta ptr0
         lda #>TUI_ATLAS
@@ -206,17 +232,42 @@ l_tui_atlas:
         sta ptr0+3
         sta tmp1                        ; background
 l_tui_a_bg:
+        .if TUI_CHARSET == 1
+        lda #<TUI_FONT_IMAGE
+        sta tui_fp
+        lda #>TUI_FONT_IMAGE
+        sta tui_fp+1
+        lda #`TUI_FONT_IMAGE
+        sta tui_fp+2
+        lda #0
+        sta tui_fp+3
+        .else
         lda #<tui_font
         sta tui_str
         lda #>tui_font
         sta tui_str+1
+        .endif
         lda #0
         sta tmp2                        ; glyphs done (256 wraps to 0)
 l_tui_a_glyph:
+        ; this glyph's rows
+        ldz #0
+        ldy #0
+-
+        .if TUI_CHARSET == 1
+        lda [tui_fp],z
+        inz
+        .else
+        lda (tui_str),y
+        .endif
+        sta l_tui_g,y
+        iny
+        cpy #8
+        bne -
         ldz #0
         ldy #0
 l_tui_a_row:
-        lda (tui_str),y
+        lda l_tui_g,y
         sta tmp3
         ldx #8
 -       asl tmp3
@@ -240,13 +291,24 @@ l_tui_a_row:
         lda ptr0+2
         adc #0
         sta ptr0+2
+        .if TUI_CHARSET == 1
+        clc
+        lda tui_fp
+        adc #8
+        sta tui_fp
+        bcc +
+        inc tui_fp+1
++
+        .else
         clc
         lda tui_str
         adc #8
         sta tui_str
         bcc +
         inc tui_str+1
-+       inc tmp2
++
+        .endif
+        inc tmp2
         bne l_tui_a_glyph
         inc tmp1
         lda tmp1
@@ -254,6 +316,8 @@ l_tui_a_row:
         bne l_tui_a_bg
         ldz #0
         rts
+
+l_tui_g:        .fill 8
 
 tui_setattr:
         sta tui_attr

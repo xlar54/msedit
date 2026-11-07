@@ -14,4 +14,5 @@ HT_EDIT         = 5
 HT_FIND         = 6
 HT_MOUSE        = 7
 HT_FILES        = 8
+HT_PETSCII      = 9
 

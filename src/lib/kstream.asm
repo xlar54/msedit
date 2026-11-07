@@ -8,7 +8,10 @@
 ; "Calling the KERNAL after the takeover"), so those are saved and put back around every
 ; job. The KERNAL overwrites base page $90-$FF and $0200-$03FF.
 ;
-;   kst_capture    call ONCE at boot, before #TAKEOVER
+;   kst_capture    call ONCE at boot, before #TAKEOVER. To use kstream before #TAKEOVER as well,
+;                  SEI straight after this: a job leaves the machine with no MAP, so an interrupt
+;                  between jobs would read its vector from RAM that doesn't have one. Each job
+;                  allows interrupts while the KERNAL itself is running.
 ;   kst_open       A = name length, kst_name = the name as the DOS wants it (PETSCII, with
 ;                  any ",S,R" or "@0:"), kst_sa = secondary address. Carry set = failed.
 ;   kst_read       up to 255 bytes into KS_BUF. kst_count = bytes, kst_st = KERNAL status

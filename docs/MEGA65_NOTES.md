@@ -150,6 +150,7 @@ Needs a trampoline that rebuilds the boot environment for one call and then puts
 - The C65 DOS lives in the `$8000`/`$A000`/`$C000` ROMs: if the program banked them out, bank them back in before every channel or file call.
 - **[Xemu]** In-game OPEN/CHKOUT/CHROUT/CLOSE worked in Xemu without a custom MAP. On hardware the same calls from a custom MAP hang HYPPO. Test disk I/O on hardware every time.
 - The DOS maps the ROM away from `$E000`, so a BRK or interrupt during disk work reads its vector from RAM at `$FFFA-$FFFF`. A program's own IRQ vector there runs in the DOS's map and never gets acknowledged: put the boot RAM values back for the call (`lib/kstream.asm`). [Xemu]
+- Keep interrupts off between KERNAL calls at boot if the trampoline ends with no MAP. The KERNAL's raster IRQ stays armed, and with no MAP its vector comes from RAM, so the IRQ lands on zeros and loops through BRK. It only struck when a bigger file made the copying loop long enough, so it looked like a timing fluke. [Xemu]
 - Don't clear base page `$90-$FF` at boot if the KERNAL is called later. Clearing it sends the DOS through a zero pointer, into BRKs at address 0. Clear only your own variables. [Xemu]
 - `lib/kstream.asm` does block-at-a-time SEQ/PRG I/O and directories this way.
 

@@ -89,7 +89,8 @@ Memory:
 | kstream trampoline, BASIC's saved state, disk buffer | `$1600`-`$1EFF` |
 | Screen RAM | `$12000` |
 | File list and path | `$13000`-`$13DEF` |
-| Help text, loaded at boot | `$14000`-about `$15500` |
+| Help text, loaded at boot | `$14000`-about `$15700` |
+| Font image, while starting up | `$16000`-`$167FF` |
 | Colour RAM | `$FF80800` |
 | Glyphs | `$40000`-`$5FFFF` |
 | Text slots | Attic `$8000000`-`$87AFFFF` |
@@ -101,6 +102,7 @@ Known differences from the MS-DOS editor
 
 * The keys in the table above.
 * **Print** is greyed out, and there's no **Help Path**, as the help is built in.
+* **PETSCII:** an addition. Documents can be PETSCII as well as ASCII: see below.
 * Open and Save As have one list, with a file type column, and buttons for drives 8 to 11, in place of
   the Files and Dirs/Drives lists. Subdirectories are entries in it, as DIR or CBM, with `..` for the
   parent.
@@ -109,6 +111,23 @@ Known differences from the MS-DOS editor
   PETSCII, and tabs become spaces on loading.
 * Change's Find and Verify goes from the cursor to the end of the document, without wrapping round.
 * A saved file is always SEQ, even if it was opened as a PRG.
+
+ASCII and PETSCII
+-----------------
+
+Each document is ASCII or PETSCII. Loading guesses from the first block, and the status bar shows
+`ASCII`, `PET-L` or `PET-G`. Options > Text Format changes it at any time: that only changes how the
+bytes show, unless Convert is ticked. Files are always saved byte for byte, so a wrong guess does no
+harm, except that tabs in a file loaded as ASCII have already become spaces.
+
+Control codes stay in the file and show reversed, as in quote mode. Edit > Insert Character (MEGA+I)
+reaches every character, and pasting between the two formats converts, warning about anything with no
+equivalent.
+
+The font: letters, digits, punctuation and lines keep the bundled style. PETSCII's graphics are read
+from the ROM font at `$29000` at startup. CP437 characters above 127 aren't shown (a reversed `?`), but
+those bytes are saved unchanged. A program using the TUI can have the whole CP437 font instead:
+`TUI_CHARSET = 0`, the default.
 
 Testing
 -------

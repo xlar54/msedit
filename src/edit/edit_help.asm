@@ -19,6 +19,7 @@ ed_help_topics:
         .word l_h_t6, l_h_find
         .word l_h_t7, l_h_mouse
         .word l_h_t8, l_h_files
+        .word l_h_t9, l_h_petscii
 
 l_h_t0: .null "Quick Guide"
 l_h_t1: .null "Getting Started"
@@ -29,6 +30,7 @@ l_h_t5: .null "Editing and the Clipboard"
 l_h_t6: .null "Find and Change"
 l_h_t7: .null "The Mouse"
 l_h_t8: .null "Files"
+l_h_t9: .null "ASCII and PETSCII"
 
 NL      = 13
 NAV     .macro
@@ -73,7 +75,10 @@ l_h_start:
         .text "           Typing and the clipboard", NL
         .text "     "
         #HLINK HT_FIND, "Find and Change"
-        .text "   Searching and replacing", NL, NL
+        .text "   Searching and replacing", NL
+        .text "     "
+        #HLINK HT_PETSCII, "ASCII and PETSCII"
+        .text " Which kind of text a file holds", NL, NL
         .text " Dialogs: TAB moves between the fields, SPACE sets a check box, RETURN", NL
         .text " presses the bright button and ESC cancels.", NL
         .byte 0
@@ -146,6 +151,7 @@ l_h_edit:
         .text " Delete the rest of a word      CTRL+T", NL
         .text " Insert / overtype              SHIFT+INST/DEL or CTRL+V", NL
         .text " Line break, cursor stays       CTRL+N", NL
+        .text " Pick from all the characters   MEGA+I", NL
         .text " Special character              CTRL+P, then the key", NL, NL
         .text " A line holds up to 255 characters. A paste that won't fit breaks the line", NL
         .text " rather than lose anything. A change that won't fit is skipped.", NL
@@ -160,6 +166,19 @@ l_h_find:
         .text " Match Upper/Lowercase finds only the same capitals. Whole Word skips", NL
         .text " matches inside longer words.", NL, NL
         .text " In Change, Find and Verify asks about each match, and Change All doesn't.", NL
+        .byte 0
+
+l_h_petscii:
+        #NAV
+        .text " Each document is ASCII or PETSCII. Loading a file guesses which, and the", NL
+        .text " status bar shows the answer: ASCII, PET-L (lower case) or PET-G (graphics).", NL, NL
+        .text " Text Format on the Options menu changes it at any time. That only changes", NL
+        .text " how the bytes are shown, so a wrong guess does no harm. Tick Convert to", NL
+        .text " change the bytes as well.", NL, NL
+        .text " Files are saved byte for byte. PETSCII control codes stay in the file and", NL
+        .text " show as reversed symbols. In ASCII, bytes above 126 show as a reversed ?.", NL, NL
+        .text " Insert Character on the Edit menu (MEGA+I) reaches every character.", NL
+        .text " SHIFT+letter types a graphic in the PET-G set.", NL
         .byte 0
 
 l_h_mouse:
@@ -191,4 +210,4 @@ l_h_files:
         .text " The Display settings are kept in MSEDIT.CFG on drive 8.", NL
         .byte 0
 
-        .cerror * > $8000, "help text too big for its place in bank 1"
+        .cerror * > $6000, "help text would reach the font image in bank 1"

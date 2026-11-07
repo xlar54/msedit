@@ -42,7 +42,7 @@ CMP16   .macro a, b                     ; flags as for an unsigned compare of a 
 
 ; start again with an empty document
 ed_new_doc:
-        jsr buf_init
+        jsr buf_clear_doc
         lda #0
         sta ed_line
         sta ed_line+1
@@ -1209,6 +1209,8 @@ ed_copy:
         rts                             ; (carry set: nothing to copy)
 +       jsr ed_flush
         jsr clip_clear
+        lda doc_pet
+        sta clip_pet
         ; lines = s1l - s0l + 1
         sec
         lda s1l
@@ -1319,7 +1321,9 @@ ed_paste:
         jsr buf_room_n
         bcc +
         jmp l_e_oom
-+       jsr l_e_paste_sel
++       lda #0
+        sta ed_conv_lost
+        jsr l_e_paste_sel
         jsr ed_pad
         lda #0
         sta ed_dirty
@@ -1411,6 +1415,9 @@ l_e_pa_nohead:
         ldy #BUF_T_CLIP
         jsr buf_get
         jsr l_e_read_tmp_slot
+        lda #<ed_tmp
+        ldx #>ed_tmp
+        jsr ed_clip_convert
         jsr l_e_append_tmp
         ; the others
         lda #1
@@ -1426,6 +1433,9 @@ l_e_pm_loop:
         ldy #BUF_T_CLIP
         jsr buf_get
         jsr buf_read_slot
+        lda #<ed_buf
+        ldx #>ed_buf
+        jsr ed_clip_convert
         inc l_e_i
         bne l_e_pm_loop
         inc l_e_i+1
@@ -1467,7 +1477,7 @@ l_e_pm_done:
         sta ed_modified
         lda #RF_TEXT
         tsb ed_rf
-        rts
+        jmp ed_clip_report
 l_e_at:         .word 0                 ; the line the cursor ends on
 l_e_dest:       .word 0                 ; the line ed_buf is for
 l_e_first:      .word 0
@@ -1575,16 +1585,26 @@ l_f_left:       .word 0                 ; lines still to look at
 l_f_wrap:       .byte 1
 l_f_cmp:        .byte 0
 
-; A = a character, as compared
+; A = a byte of the document, as compared: both cases the same, unless case matters
 l_f_fold:
         ldx ed_find_case
-        bne +
+        bne l_f_fold_end
+        ldx doc_pet
+        bne l_f_fold_pet
         cmp #'a'
-        bcc +
+        bcc l_f_fold_end
         cmp #'z' + 1
-        bcs +
+        bcs l_f_fold_end
         and #$DF
-+       rts
+l_f_fold_end:
+        rts
+l_f_fold_pet:
+        cmp #$C1
+        bcc l_f_fold_end
+        cmp #$DB
+        bcs l_f_fold_end
+        and #$7F
+        rts
 
 ; search from l_f_line, l_f_col. Carry clear = found: selected, the cursor at its start.
 ; l_f_wrap = 1: go round through the top of the document.
@@ -1594,6 +1614,7 @@ ed_find_run:
         ldy #0
 -       lda ed_find,y
         beq +
+        jsr ed_typed_byte               ; (what's typed in a dialog is ASCII)
         jsr l_f_fold
         sta l_f_up,y
         iny
@@ -1765,6 +1786,7 @@ l_e_rs_go:
 -       lda ed_repl,y
         beq +
         phy
+        jsr ed_typed_byte
         jsr ed_type
         ply
         iny
