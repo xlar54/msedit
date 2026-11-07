@@ -534,6 +534,182 @@ l_fl_fl_end:
 l_fl_suffix_none: .byte 0
 
 ;---------------------------------------------------------------------------------------
+; File > Print: the document or the selection, to device 4 or 5, a line at a time with a CR.
+; Printers take PETSCII, so an ASCII document's converted on the way. Secondary address 7 asks
+; a Commodore printer for lower and upper case, 0 for upper case and graphics.
+;---------------------------------------------------------------------------------------
+l_pr_dlg:
+        #DLG 13, 38, l_pr_t, 0
+        #DLG_LABEL 2, 4, l_pr_what
+        #DLG_RADIO 3, 6, l_pr_doc, l_pr_v_what, 0
+        #DLG_RADIO 4, 6, l_pr_sel, l_pr_v_what, 1
+        #DLG_LABEL 6, 4, l_pr_where
+        #DLG_RADIO 7, 6, l_pr_d4, l_pr_v_dev, 4
+        #DLG_RADIO 8, 6, l_pr_d5, l_pr_v_dev, 5
+        #DLG_HLINE 9
+        #DLG_BUTTON 10, DLG_AUTO, l_u_ok, ID_OK, 1
+        #DLG_BUTTON 10, DLG_AUTO, l_u_cancel, 0
+        #DLG_END
+l_pr_t:         .null "Print"
+l_pr_what:      .null "Print:"
+l_pr_doc:       .null "Complete document"
+l_pr_sel:       .null "Selected text only"
+l_pr_where:     .null "Printer:"
+l_pr_d4:        .null "Device 4"
+l_pr_d5:        .null "Device 5"
+l_pr_status:    .null " Printing...  ESC to stop"
+l_pr_none:      .null "No printer answers on that device"
+l_pr_bad:       .null "Couldn't print"
+l_pr_v_what:    .byte 0
+l_pr_v_dev:     .byte 4
+l_pr_old_dev:   .byte 0
+l_pr_li:        .word 0
+l_pr_i:         .byte 0
+l_pr_to:        .byte 0
+dbg_pr_name:    .fill 20                ; (a test can print to a file: normally no name)
+
+cmd_print:
+        ; the selection, if there is one
+        ldx #0
+        jsr ed_sel_norm
+        bcs +
+        inx
++       stx l_pr_v_what
+        lda #<l_pr_dlg
+        ldx #>l_pr_dlg
+        jsr tui_dialog
+        cmp #ID_OK
+        beq +
+        rts
++       jsr ed_flush
+        lda l_pr_v_what
+        beq l_pr_all
+        jsr ed_sel_norm
+        bcc l_pr_range
+l_pr_all:
+        lda #0
+        sta s0l
+        sta s0l+1
+        sta s0c
+        lda #255
+        sta s1c
+        sec
+        lda buf_lines
+        sbc #1
+        sta s1l
+        lda buf_lines+1
+        sbc #0
+        sta s1l+1
+l_pr_range:
+        lda #<l_pr_status
+        ldx #>l_pr_status
+        jsr ed_show_status
+        jsr tui_cursor_off
+        lda #RF_TEXT
+        tsb ed_rf
+        lda kst_dev
+        sta l_pr_old_dev
+        lda l_pr_v_dev
+        sta kst_dev
+        jsr kst_present
+        bcc +
+        lda #<l_pr_none
+        ldx #>l_pr_none
+        jmp l_pr_say
++       lda #<dbg_pr_name
+        ldx #>dbg_pr_name
+        ldy #0
+        jsr kst_name_raw
+        ; the set being shown says which the printer should use
+        ldx #0
+        lda tui_pet_set
+        beq +
+        ldx #7
++       stx kst_sa
+        tya
+        jsr kst_open
+        bcs l_pr_fail
+        lda #0
+        sta l_fl_end
+        lda s0l
+        sta l_pr_li
+        lda s0l+1
+        sta l_pr_li+1
+l_pr_line:
+        ; ESC or RUN/STOP stops it
+-       lda $D610
+        beq l_pr_go
+        sta $D610
+        cmp #$1B
+        beq l_pr_stop
+        cmp #$03
+        beq l_pr_stop
+        bra -
+l_pr_go:
+        lda l_pr_li
+        ldx l_pr_li+1
+        jsr buf_slot
+        jsr buf_slotptr
+        ldz #0
+        lda [ed_lp],z
+        sta l_pr_to
+        ; from s0c on the first line, to s1c on the last, and never past the line's end
+        lda #0
+        sta l_pr_i
+        #CMP16 l_pr_li, s0l
+        bne +
+        lda s0c
+        sta l_pr_i
++       #CMP16 l_pr_li, s1l
+        bne l_pr_byte
+        lda s1c
+        cmp l_pr_to
+        bcs l_pr_byte
+        sta l_pr_to
+l_pr_byte:
+        lda l_pr_i
+        cmp l_pr_to
+        bcs l_pr_eol
+        inc a
+        taz
+        lda [ed_lp],z
+        ldz #0
+        ldx doc_pet
+        bne +
+        jsr ed_ascii_to_pet
++       jsr l_fl_putc
+        bcs l_pr_err
+        inc l_pr_i
+        bra l_pr_byte
+l_pr_eol:
+        lda #13
+        jsr l_fl_putc
+        bcs l_pr_err
+        inc l_pr_li
+        bne +
+        inc l_pr_li+1
++       #CMP16 s1l, l_pr_li
+        bcs l_pr_line
+        jsr l_fl_flush
+        bcs l_pr_err
+l_pr_stop:
+        jsr kst_close
+        lda l_pr_old_dev
+        sta kst_dev
+        rts
+l_pr_err:
+        jsr kst_close
+l_pr_fail:
+        lda #<l_pr_bad
+        ldx #>l_pr_bad
+l_pr_say:
+        sta ed_err
+        stx ed_err+1
+        lda l_pr_old_dev
+        sta kst_dev
+        rts
+
+;---------------------------------------------------------------------------------------
 ; settings: MSEDIT.CFG on drive 8, 7 bytes: "MED", format 1, text colours, scroll bars, tab stops
 ;---------------------------------------------------------------------------------------
 L_CFG_LEN       = 7

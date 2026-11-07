@@ -42,6 +42,7 @@ be made, so these differ from it:
 | Insert / overtype | SHIFT+INST/DEL or CTRL+V |
 | Cut, copy, paste | MEGA+X, MEGA+C, MEGA+V |
 | Undo, redo (an addition) | MEGA+Z, MEGA+Y |
+| Go to a line, or an offset in the hex editor (an addition) | MEGA+G |
 | Select all (an addition: not in the original) | MEGA+A |
 | Change the case of the selection: UPPER, lower, Sentence, Capitalize Each Word, camelCase, tOGGLE (an addition) | Edit > Change Case |
 | Switch between the text and hex editors (an addition) | MEGA+B, or Edit > Hex Editor; ESC also goes back |
@@ -106,7 +107,7 @@ Known differences from the MS-DOS editor
 ----------------------------------------
 
 * The keys in the table above.
-* **Print** is greyed out, and there's no **Help Path**, as the help is built in.
+* **Print** goes to a Commodore-style printer on device 4 or 5. There's no **Help Path**, as the help is built in.
 * **PETSCII:** an addition. Documents can be PETSCII as well as ASCII: see below.
 * Open and Save As have one list, with a file type column, and buttons for drives 8 to 11, in place of
   the Files and Dirs/Drives lists. Subdirectories are entries in it, as DIR or CBM, with `..` for the

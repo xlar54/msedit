@@ -28,6 +28,7 @@ CMD_CASE        = 21
 CMD_HEX         = 22
 CMD_UNDO        = 23
 CMD_REDO        = 24
+CMD_GOTO        = 25
 
 ed_menus:
         .word l_u_mfile
@@ -96,6 +97,8 @@ l_u_search_items:
         #ITEM l_u_i_find, 0, l_u_d_find, CMD_FIND
         #ITEM l_u_i_repeat, l_u_s_repeat, l_u_d_repeat, CMD_REPEAT
         #ITEM l_u_i_change, 0, l_u_d_change, CMD_CHANGE
+        #DIVIDER
+        #ITEM l_u_i_goto, l_u_s_goto, l_u_d_goto, CMD_GOTO
         .word 0
 l_u_options_items:
         #ITEM l_u_i_display, 0, l_u_d_display, CMD_DISPLAY
@@ -145,6 +148,9 @@ l_u_i_find:     .null "&Find..."
 l_u_i_repeat:   .null "&Repeat Last Find"
 l_u_s_repeat:   .null "F3"
 l_u_i_change:   .null "&Change..."
+l_u_i_goto:     .null "&Go To Line..."
+l_u_s_goto:     .null "MEGA+G"
+l_u_d_goto:     .null "Jumps to a line, or in the hex editor to an offset"
 l_u_i_display:  .null "&Display..."
 l_u_i_started:  .null "&Getting Started"
 l_u_i_keyboard: .null "&Keyboard"
@@ -153,7 +159,7 @@ l_u_d_new:      .null "Starts a new, empty document"
 l_u_d_open:     .null "Loads a file from disk"
 l_u_d_save:     .null "Writes the document to its file"
 l_u_d_saveas:   .null "Writes the document under a new name"
-l_u_d_print:    .null "Not available yet"
+l_u_d_print:    .null "Sends the document or the selection to a printer"
 l_u_d_exit:     .null "Leaves the editor for BASIC"
 l_u_d_cut:      .null "Moves the selection to the clipboard"
 l_u_d_copy:     .null "Puts a copy of the selection on the clipboard"
@@ -382,7 +388,7 @@ l_u_cmds:
         .word cmd_cut, cmd_copy, cmd_paste, cmd_clear
         .word cmd_find, cmd_repeat, cmd_change
         .word cmd_display, cmd_started, cmd_keyboard, cmd_about
-        .word ed_select_all, ed_insert_char, ed_format_dialog, ed_change_case, hx_toggle, ed_undo, ed_redo
+        .word ed_select_all, ed_insert_char, ed_format_dialog, ed_change_case, hx_toggle, ed_undo, ed_redo, cmd_goto
 
 cmd_cut:        jmp ed_cut
 cmd_copy:
@@ -390,7 +396,6 @@ cmd_copy:
         rts
 cmd_paste:      jmp ed_paste
 cmd_clear:      jmp ed_sel_delete
-cmd_print:      rts                     ; (greyed out)
 
 ; an unsaved document: offer to save. Carry set = stay where we are.
 ed_confirm_save:
@@ -617,6 +622,146 @@ l_u_sf_word:
         bpl -
         dey
         bra l_u_sf_term
+
+; Search > Go To Line: a line number, or in the hex editor an offset in hex
+l_u_goto_dlg:
+        #DLG 8, 38, l_u_t_goto, 0
+        #DLG_LABEL 2, 4, l_u_g_line
+        #DLG_TEXT 2, 18, 8, l_u_g_buf, 5
+        #DLG_HLINE 4
+        #DLG_BUTTON 5, DLG_AUTO, l_u_ok, ID_OK, 1
+        #DLG_BUTTON 5, DLG_AUTO, l_u_cancel, 0
+        #DLG_END
+l_u_goto_hex_dlg:
+        #DLG 8, 38, l_u_t_goto_hex, 0
+        #DLG_LABEL 2, 4, l_u_g_off
+        #DLG_TEXT 2, 18, 8, l_u_g_buf, 6
+        #DLG_HLINE 4
+        #DLG_BUTTON 5, DLG_AUTO, l_u_ok, ID_OK, 1
+        #DLG_BUTTON 5, DLG_AUTO, l_u_cancel, 0
+        #DLG_END
+l_u_t_goto:     .null "Go To Line"
+l_u_t_goto_hex: .null "Go To Offset"
+l_u_g_line:     .null "Line number:"
+l_u_g_off:      .null "Offset (hex):"
+l_u_g_bad:      .null "That isn't a number"
+l_u_g_buf:      .fill 7
+l_u_g_v:        .fill 3
+l_u_g_base:     .byte 10
+
+cmd_goto:
+        lda #0
+        sta l_u_g_buf
+        lda hx_on
+        bne +
+        lda #10
+        sta l_u_g_base
+        lda #<l_u_goto_dlg
+        ldx #>l_u_goto_dlg
+        bra l_u_gt_ask
++       lda #16
+        sta l_u_g_base
+        lda #<l_u_goto_hex_dlg
+        ldx #>l_u_goto_hex_dlg
+l_u_gt_ask:
+        jsr tui_dialog
+        cmp #ID_OK
+        bne l_u_gt_end
+        lda l_u_g_buf
+        beq l_u_gt_end
+        ; value = value * base + digit
+        lda #0
+        sta l_u_g_v
+        sta l_u_g_v+1
+        sta l_u_g_v+2
+        sta MULTINA+3
+        sta MULTINB+1
+        sta MULTINB+2
+        sta MULTINB+3
+        ldx #0
+l_u_gt_digit:
+        lda l_u_g_buf,x
+        beq l_u_gt_go
+        cmp #'0'
+        bcc l_u_gt_bad
+        cmp #'9' + 1
+        bcc l_u_gt_num
+        ora #$20                        ; (either case)
+        cmp #'a'
+        bcc l_u_gt_bad
+        cmp #'f' + 1
+        bcs l_u_gt_bad
+        sec
+        sbc #'a' - 10 - '0'
+l_u_gt_num:
+        sec
+        sbc #'0'
+        cmp l_u_g_base
+        bcs l_u_gt_bad
+        pha
+        lda l_u_g_v
+        sta MULTINA
+        lda l_u_g_v+1
+        sta MULTINA+1
+        lda l_u_g_v+2
+        sta MULTINA+2
+        lda l_u_g_base
+        sta MULTINB
+        pla
+        clc
+        adc MULTOUT
+        sta l_u_g_v
+        lda MULTOUT+1
+        adc #0
+        sta l_u_g_v+1
+        lda MULTOUT+2
+        adc #0
+        sta l_u_g_v+2
+        inx
+        bra l_u_gt_digit
+l_u_gt_bad:
+        lda #<l_u_g_bad
+        sta ed_err
+        lda #>l_u_g_bad
+        sta ed_err+1
+l_u_gt_end:
+        rts
+l_u_gt_go:
+        lda hx_on
+        beq l_u_gt_line
+        lda l_u_g_v
+        sta hx_off
+        lda l_u_g_v+1
+        sta hx_off+1
+        lda l_u_g_v+2
+        sta hx_off+2
+        jsr hx_clamp
+        jmp hx_moved
+l_u_gt_line:
+        jsr ed_sel_clear
+        ; numbered from 1. 0 is the first line too, and too big is the last.
+        lda l_u_g_v+2
+        beq +
+        lda #$FF
+        sta l_u_g_v
+        sta l_u_g_v+1
++       lda l_u_g_v
+        ora l_u_g_v+1
+        beq l_u_gt_at
+        sec
+        lda l_u_g_v
+        sbc #1
+        sta l_u_g_v
+        lda l_u_g_v+1
+        sbc #0
+        sta l_u_g_v+1
+l_u_gt_at:
+        lda l_u_g_v
+        ldx l_u_g_v+1
+        jsr ed_goto_clamped
+        lda #0
+        sta ed_col
+        rts
 
 cmd_find:
         jsr ed_seed_find
@@ -885,8 +1030,6 @@ ed_main:
         sta tui_menu_status
         lda #>ed_menu_status
         sta tui_menu_status+1
-        lda #1
-        sta tui_menu_off + CMD_PRINT    ; no printer support yet
         jsr tui_menu_draw
         jsr ed_refresh
         ; the welcome box
@@ -1092,6 +1235,9 @@ l_u_mega:
 +       cmp #'Y'
         bne +
         jmp ed_redo
++       cmp #'G'
+        bne +
+        jmp cmd_goto
 +       ldx hx_on
         bne l_u_mg_menu
         cmp #'X'

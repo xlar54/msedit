@@ -30,7 +30,7 @@ Features
 
 - [ ] Selecting to the end of a line with the keyboard: SHIFT+HOME is End, so it can't also select.
       It needs a key of its own.
-- [ ] Print: greyed out. Stream to device 4 with `kstream`.
+- [ ] Print: try it on a real printer. Tested in Xemu only by printing to a file, and ESC to stop isn't tested.
 - [ ] Remember the chosen drive between runs.
 - [ ] `MSEDIT.CFG` goes in the current directory of drive 8, which browsing can change.
 - [ ] Creating and removing subdirectories (`MD`, `RD`, BASIC's `MKDIR`).

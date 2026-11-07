@@ -171,6 +171,7 @@ l_h_find:
         #NAV
         .text " Find                           CTRL+Q,F or Search menu", NL
         .text " Find again                     F3 or CTRL+L", NL
+        .text " Go to a line                   MEGA+G", NL
         .text " Change                         CTRL+Q,A or Search menu", NL, NL
         .text " The word at the cursor, or the selection, starts as the text to find.", NL, NL
         .text " Match Upper/Lowercase finds only the same capitals. Whole Word skips", NL
