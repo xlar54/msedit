@@ -23,6 +23,9 @@ Run
 drive 8. Without it the editor still runs, but Help can't open. On a real MEGA65, mount the D81: `AUTOBOOT.C65` starts it, or
 `RUN "MSEDIT"`. Open and Save As choose among drives 8 to 11.
 
+The disk also has `MEGA65.TXT`, a short document about the machine to try the editor on. It comes from
+`src/assets/mega65.seq`.
+
 Controls
 --------
 

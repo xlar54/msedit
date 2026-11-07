@@ -38,6 +38,9 @@ if errorlevel 1 (cd .. & exit /b 1)
 if errorlevel 1 (cd .. & exit /b 1)
 ..\c1541.exe -attach %PROJECT%.d81 -write %DISKNAME%.hlp %DISKNAME%.hlp >nul
 if errorlevel 1 (cd .. & exit /b 1)
+REM A document to try the editor on
+..\c1541.exe -attach %PROJECT%.d81 -write ..\src\assets\mega65.seq mega65.txt,s >nul
+if errorlevel 1 (cd .. & exit /b 1)
 REM asset files listed by tools\build_assets.py (written lower case = PETSCII upper case)
 if exist assets\files.txt for /f %%f in (assets\files.txt) do (
     ..\c1541.exe -attach %PROJECT%.d81 -write assets\%%f %%f >nul
