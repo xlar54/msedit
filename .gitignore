@@ -1,0 +1,10 @@
+*.lbl
+*.lst
+*.d81
+target/
+# generated on every build by tools/build_assets.py
+src/gen/
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+# Personal notes, examples, non-build tools, temp data, the MEGA65 book: never published
+private/

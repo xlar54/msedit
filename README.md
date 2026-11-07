@@ -1,0 +1,144 @@
+MSEdit
+===========
+
+A full-screen text editor for the MEGA65 that works like the MS-DOS 6 editor: pull-down menus,
+dialogs, a clipboard, find and change, and both the keyboard and a 1351 mouse throughout. The text
+lives in attic RAM, so a document can reach about 31,000 lines of up to 255 characters each.
+
+The text user interface is a separate library in [`src/tui/`](src/tui/README.md), for use in other
+programs.
+
+This is an independent program. It isn't connected with Microsoft and contains none of its code or
+text.
+
+Build
+-----
+
+Run `build.bat`. It assembles `src/main.asm` with 64tass and writes `target/MSEdit.d81` with c1541.
+
+Run
+---
+
+`run.bat` builds it and starts Xemu. `MSEDIT.HLP` holds the help text: keep it with the program, on
+drive 8. Without it the editor still runs, but Help can't open. On a real MEGA65, mount the D81: `AUTOBOOT.C65` starts it, or
+`RUN "MSEDIT"`. Open and Save As choose among drives 8 to 11.
+
+Controls
+--------
+
+Tap ALT, then a menu's letter and a command's letter. MEGA plus a menu's letter opens that menu.
+F1 or HELP opens the help, which lists everything.
+
+The MEGA65 has no PgUp, PgDn, End or Insert keys, and some of the MS-DOS editor's combinations can't
+be made, so these differ from it:
+
+| Action | Key |
+|---|---|
+| Page up, page down | F9, F11 |
+| End of line | SHIFT+HOME |
+| Top of file, end of file | CTRL+HOME, CTRL+SHIFT+HOME |
+| Backspace | INST/DEL |
+| Delete at the cursor | CTRL+G or ALT+INST/DEL |
+| Insert / overtype | SHIFT+INST/DEL or CTRL+V |
+| Cut, copy, paste | MEGA+X, MEGA+C, MEGA+V |
+| Select all (an addition: not in the original) | MEGA+A |
+| Select | SHIFT + a movement key |
+| Next link in help, next field in a dialog | TAB |
+
+The WordStar keys work as in the original: CTRL+S, D, A, F, E, X, R, C, W, Z, G, H, T, V, Y, N, L, P,
+CTRL+Q with S, D, E, X, Y, F, A or 0-3, and CTRL+K with 0-3.
+
+**The mouse** works everywhere: menus (click, or press, drag and release), placing the cursor,
+dragging to select, double-clicking a word, scroll bars, and every dialog control. The right button
+opens help. The pointer appears the first time the mouse moves.
+
+Architecture
+------------
+
+| Where | What |
+|---|---|
+| `src/tui/` | Reusable: screen, events, menus, dialogs, file dialog, help viewer |
+| `src/edit/edit_buf.asm` | The text in attic RAM |
+| `src/edit/edit_core.asm` | Editing, selection, clipboard and find: no drawing or input |
+| `src/edit/edit_view.asm` | Draws the document window and status bar |
+| `src/edit/edit_file.asm` | Load, save and directory |
+| `src/edit/edit_ui.asm` | Menus and dialogs as data, and the main loop |
+| `src/edit/edit_help.asm` | The help text, assembled by itself into `MSEDIT.HLP` |
+| `src/lib/` | The MEGA65 library. Used here: `system`, `dma`, `mouse`, `hwsprite`, and `kstream`, new for this project |
+
+* **Screen:** 80x25 in Full Colour Mode, so each cell has its own foreground and background. See
+  `src/tui/README.md`.
+* **Text:** every line is a fixed 256-byte slot in attic RAM, found through a table of slot numbers.
+  Inserting and deleting lines only moves table entries, memory never fragments, and any line is one
+  lookup away. The current line is edited in chip RAM and written back when the cursor leaves it.
+* **Files:** `lib/kstream.asm` streams SEQ and PRG files through the KERNAL, a block at a time, from a
+  trampoline below `$2000` that puts the boot environment back for each job.
+* **Saving:** renaming a file to its own name tells whether it's on disk, without changing it. An
+  existing file is replaced only after the new text has been written in full to `MSEDITSAVE.TMP`, so a
+  full disk or a failed write leaves the old file untouched. This briefly needs room for both.
+* **Settings:** colours, scroll bars and tab stops are kept in `MSEDIT.CFG` on drive 8, written when
+  Display's OK changes them and read once at boot, before the takeover. If the file is missing or
+  damaged, the defaults apply.
+* **Exit:** returns to BASIC's READY prompt, restoring the base page and stack from the start.
+
+Memory:
+
+| What | Where |
+|---|---|
+| Program | `$2001`-about `$A000` |
+| kstream trampoline, BASIC's saved state, disk buffer | `$1600`-`$1EFF` |
+| Screen RAM | `$12000` |
+| File list and path | `$13000`-`$13DEF` |
+| Help text, loaded at boot | `$14000`-about `$15500` |
+| Colour RAM | `$FF80800` |
+| Glyphs | `$40000`-`$5FFFF` |
+| Text slots | Attic `$8000000`-`$87AFFFF` |
+| Line table, clipboard table, free stack, scratch | Attic `$87B0000`, `$87C0000`, `$87D0000`, `$87E0000` |
+| Saved screens | Attic `$87F0000` |
+
+Known differences from the MS-DOS editor
+----------------------------------------
+
+* The keys in the table above.
+* **Print** is greyed out, and there's no **Help Path**, as the help is built in.
+* Open and Save As have one list, with a file type column, and buttons for drives 8 to 11, in place of
+  the Files and Dirs/Drives lists. Subdirectories are entries in it, as DIR or CBM, with `..` for the
+  parent.
+* Help is a window you close before going back to the text, rather than one you switch to with F6.
+* File names are forced to upper case as you type, as on DOS. Text isn't converted between ASCII and
+  PETSCII, and tabs become spaces on loading.
+* Change's Find and Verify goes from the cursor to the end of the document, without wrapping round.
+* A saved file is always SEQ, even if it was opened as a PRG.
+
+Testing
+-------
+
+Tested in Xemu only: `private/tools/edit_test.py` plays keys and mouse events through the TUI's test
+queue and checks the screen, the editor's state and the files on the disk image.
+
+**Not yet tested on real hardware.** See `TODO.md` for what to check first.
+
+Note: this is a 45GS02 target. `STZ` stores the Z register, not zero; use `LDA #0 / STA`. See
+`docs/MEGA65_NOTES.md` for MEGA65 programming notes, and `.claude/CLAUDE.md` for the short list of
+gotchas.
+
+`tools/` holds only the scripts the build needs. `private/` is gitignored. It holds local notes,
+the library examples, test and development tools, temporary data and the MEGA65 book, so none of
+them are published.
+
+Bundled tools
+-------------
+
+The repo root includes two Windows command-line tools that `build.bat` runs:
+
+| Tool | Used for | Project | Source |
+|---|---|---|---|
+| `64tass.exe` (v1.60.3243) | Assembler | [64tass](https://tass64.sourceforge.net/) | [SourceForge](https://sourceforge.net/projects/tass64/) |
+| `c1541.exe` (VICE 3.9) | Writes the D81 | [VICE](https://vice-emu.sourceforge.io/) | [GitHub mirror](https://github.com/VICE-Team/svn-mirror) |
+
+These are separate projects by their own authors, distributed under the GNU GPL, and included
+unmodified so that the project builds without installing anything else. Their licences apply to them,
+not to this project.
+
+The font in `src/tui/tui_font.asm` comes from the author's `mega-ip` project, which labels it "IBM PC
+CGA ROM, public domain".

@@ -1,0 +1,17 @@
+;=======================================================================================
+; edit/edit_help_ids.asm - shared by the editor and its help file: the topics, and where the
+; file goes. Addresses in the file are for bank 1 of chip RAM.
+;=======================================================================================
+ED_HELP_BANK    = 1
+ED_HELP_ORG     = $4000                 ; so $14000: above the file list in bank 1
+
+HT_GUIDE        = 0
+HT_START        = 1
+HT_KEYS         = 2
+HT_MOVE         = 3
+HT_SELECT       = 4
+HT_EDIT         = 5
+HT_FIND         = 6
+HT_MOUSE        = 7
+HT_FILES        = 8
+

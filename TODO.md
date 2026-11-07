@@ -1,0 +1,48 @@
+TODO
+====
+
+Test on real hardware first
+---------------------------
+
+Everything so far has run only in Xemu. Most likely to differ, in this order:
+
+1. **Drives and directories.** Xemu can't test DIR-type directories. On a CMD drive or sd2iec, check
+   the type column, going in and up, and saving and opening in a subdirectory. On any drive, check that
+   choosing an absent drive says so, without hanging.
+2. **File access.** `MEGA65_NOTES.md` warns that KERNAL I/O after a takeover can behave differently
+   on hardware. Try Open, Save, Save As over an existing file, and a write-protected disk. Check what
+   the rename-to-itself test replies, and saving to a full disk: the old file must survive, and
+   `MSEDITSAVE.TMP` must be gone afterwards.
+3. **Exit to BASIC.** Check READY, that typing works, and the font and colours. The font pointer is
+   restored from the value captured at boot; the IRQ state comes from IOINIT.
+4. **The keyboard.** The test queue goes through the key mapping but not the `$D610` and `$D611`
+   registers. `private/tools/edit_keyprobe.py` has checked the cursor keys and SHIFT in Xemu. Check
+   ALT tapped alone, MEGA+letter, CTRL+letter, the cursor keys, and SHIFT and CTRL with each of them.
+5. **The mouse.** The queue bypasses `lib/mouse.asm`, so the real mouse hasn't been exercised here.
+   Check the pointer's speed and its position, and a click.
+6. **Full Colour Mode at 80 columns.** Check for flicker or display errors, and that the sprites line up
+   with the text cells.
+
+Features
+--------
+
+- [ ] Selecting to the end of a line with the keyboard: SHIFT+HOME is End, so it can't also select.
+      It needs a key of its own.
+- [ ] Print: greyed out. Stream to device 4 with `kstream`.
+- [ ] Remember the chosen drive between runs.
+- [ ] `MSEDIT.CFG` goes in the current directory of drive 8, which browsing can change.
+- [ ] Creating and removing subdirectories (`MD`, `RD`, BASIC's `MKDIR`).
+- [ ] CMD partitions (`CP`), and identifying drives with `M-R` if per-drive behaviour is ever needed.
+- [ ] Characters above 127 from the keyboard: the queue gives Latin-1, the font is CP437.
+- [ ] Hold a menu's letter with ALT: not possible from the queue (ALT+F sends nothing). A matrix scan
+      could do it.
+- [ ] Help as a window to switch to with F6, as in the original.
+- [ ] Multiple-column file list in Open.
+- [ ] More than 144 files in the Open list.
+- [ ] 50-row mode (`/H` in the original).
+
+Library
+-------
+
+- [ ] `lib/kfile.asm` has the same exposure `kstream` had: it leaves the program's IRQ vector in RAM
+      while the DOS runs. It should restore the boot vectors too.
