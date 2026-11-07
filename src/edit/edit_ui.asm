@@ -392,8 +392,11 @@ cmd_new:
         jsr ed_new_doc
         lda #0
         sta ed_name
+        ; a new document is PETSCII, upper and lower case, with CR line ends
+        lda #1
         sta doc_eol
         sta doc_pet
+        sta tui_pet_set
 +       rts
 
 cmd_exit:

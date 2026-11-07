@@ -4,10 +4,10 @@
 ; File text is kept as it is: bytes are not converted between ASCII and PETSCII. Names are:
 ; on disk A-Z are $41-$5A and $C1-$DA would be shown as a-z (kst_name_put).
 ; Line ends are recognised as CR, LF or CR+LF on loading, and the same kind is written back
-; (CR+LF for a new document). Tabs become spaces on loading.
+; (CR for a new document, which is PETSCII). In ASCII files, tabs become spaces on loading.
 ;=======================================================================================
 
-doc_eol:        .byte 0                 ; 0 = CR+LF, 1 = CR, 2 = LF
+doc_eol:        .byte 1                 ; 0 = CR+LF, 1 = CR, 2 = LF
 ed_tabs:        .byte 8
 l_fl_pos:       .byte 0                 ; (saving: index in the line)
 l_fl_end:       .byte 0                 ; (saving: bytes in KS_BUF)
@@ -79,8 +79,9 @@ l_fl_opened:
         ; the first block is in KS_BUF, to judge its format by. Replace the document.
         jsr ed_detect_format
         jsr ed_new_doc
-        lda #0
+        lda doc_pet                     ; (ASCII: CR+LF until the file says otherwise)
         sta doc_eol
+        lda #0
         sta l_fl_seen_eol
         sta l_fl_lastcr
         sta l_fl_cur

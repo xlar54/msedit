@@ -170,8 +170,9 @@ l_h_find:
 
 l_h_petscii:
         #NAV
-        .text " Each document is ASCII or PETSCII. Loading a file guesses which, and the", NL
-        .text " status bar shows the answer: ASCII, PET-L (lower case) or PET-G (graphics).", NL, NL
+        .text " Each document is ASCII or PETSCII. A new one is PETSCII, upper and lower", NL
+        .text " case. Loading a file guesses, and the status bar shows the answer: ASCII,", NL
+        .text " PET-L (lower case) or PET-G (graphics).", NL, NL
         .text " Text Format on the Options menu changes it at any time. That only changes", NL
         .text " how the bytes are shown, so a wrong guess does no harm. Tick Convert to", NL
         .text " change the bytes as well.", NL, NL
@@ -205,8 +206,8 @@ l_h_files:
         .text " An existing file is only replaced once the new text is safely written, so", NL
         .text " that needs room for both for a moment. MSEDITSAVE.TMP is used for this.", NL, NL
         .text " Text isn't converted: a file is kept as the bytes it contains, and line", NL
-        .text " ends stay as they were (CR, LF or CR+LF). A new document uses CR+LF.", NL
-        .text " Tabs in a file become spaces when it's loaded.", NL, NL
+        .text " ends stay as they were (CR, LF or CR+LF). A new document uses CR.", NL
+        .text " Tabs in an ASCII file become spaces when it's loaded.", NL, NL
         .text " The Display settings are kept in MSEDIT.CFG on drive 8.", NL
         .byte 0
 

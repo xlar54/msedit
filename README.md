@@ -115,7 +115,8 @@ Known differences from the MS-DOS editor
 ASCII and PETSCII
 -----------------
 
-Each document is ASCII or PETSCII. Loading guesses from the first block, and the status bar shows
+Each document is ASCII or PETSCII. A new one is PETSCII, upper and lower case, with CR line ends.
+Loading guesses from the first block, and takes PETSCII if nothing says otherwise. The status bar shows
 `ASCII`, `PET-L` or `PET-G`. Options > Text Format changes it at any time: that only changes how the
 bytes show, unless Convert is ticked. Files are always saved byte for byte, so a wrong guess does no
 harm, except that tabs in a file loaded as ASCII have already become spaces.

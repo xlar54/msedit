@@ -3,7 +3,7 @@
 ; only showing, typing, searching and converting care which kind it is.
 ;=======================================================================================
 
-doc_pet:        .byte 0                 ; 0 = ASCII, 1 = PETSCII
+doc_pet:        .byte 1                 ; 0 = ASCII, 1 = PETSCII, the default
 clip_pet:       .byte 0                 ; which kind the clipboard's text is
 ed_conv_lost:   .byte 0                 ; a conversion had characters with no equivalent
 
@@ -80,7 +80,7 @@ ed_ascii_to_pet:
         cmp #'a'
         bcc +
         cmp #'z' + 1
-        bcs l_t_ap_lost
+        bcs l_t_ap_high
         sec
         sbc #$20
         rts
@@ -92,11 +92,18 @@ ed_ascii_to_pet:
         adc #$80
         rts
 l_t_ap_mid:
-        cmp #'['
-        beq l_t_ap_ok
-        cmp #']'
-        beq l_t_ap_ok
-        bra l_t_ap_lost
+        ; [ \ ] ^ _ are at the same codes
+        cmp #'`'
+        bcc l_t_ap_ok
+        lda #$C0                        ; the backtick
+        rts
+l_t_ap_high:
+        ; { | } ~ are at $DB-$DE, in the ROM's lower and upper case set
+        cmp #$7F
+        bcs l_t_ap_lost
+        clc
+        adc #$DB - '{'
+        rts
 l_t_ap_low:
         cmp #32
         bcs l_t_ap_ok
@@ -119,16 +126,26 @@ ed_pet_to_ascii:
 +       cmp #$C1
         bcc l_t_pa_mid
         cmp #$DB
-        bcs l_t_ap_lost
+        bcs l_t_pa_high
         sec
         sbc #$80
         rts
+l_t_pa_high:
+        ; { | } ~
+        cmp #$DF
+        bcs l_t_ap_lost
+        sec
+        sbc #$DB - '{'
+        rts
 l_t_pa_mid:
-        cmp #$5B
-        beq l_t_ap_ok
-        cmp #$5D
-        beq l_t_ap_ok
-        cmp #$A0                        ; the shifted space
+        ; [ \ ] ^ _ are at the same codes
+        cmp #$60
+        bcc l_t_ap_ok
+        cmp #$C0
+        bne +
+        lda #'`'
+        rts
++       cmp #$A0                        ; the shifted space
         bne l_t_ap_lost
         lda #32
         rts
@@ -184,8 +201,9 @@ ed_clip_report:
 
 ; The first block of a file, in KS_BUF: is it PETSCII? And which set?
 ;   PETSCII's capitals ($C1-$DA) and graphics ($A0-$BF) count for it; ASCII's lower case
-;   ($61-$7A) and line feeds and tabs count against. A file of only $41-$5A could be either,
-;   and is taken as ASCII. Which set: $8E or mostly graphics says graphics, otherwise lower case.
+;   ($61-$7A) and line feeds and tabs count against. With nothing to go on (an empty file, or only
+;   $41-$5A, which could be either) it's PETSCII, the default. Which set: $8E or mostly graphics
+;   says graphics, otherwise lower and upper case.
 ed_detect_format:
         lda #0
         sta l_t_pet
@@ -244,7 +262,6 @@ l_t_df_asc:
 l_t_df_end:
         #CMP16 l_t_pet, l_t_asc
         bcc l_t_df_done
-        beq l_t_df_done
         lda #1
         sta doc_pet
         ; graphics outnumbering the rest, or asked for
