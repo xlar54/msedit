@@ -107,7 +107,10 @@ l_v_fv_h:
 
 ; everything ed_rf asks for, then the status bar and the cursor
 ed_refresh:
-        jsr ed_fix_view
+        lda hx_on
+        beq +
+        jmp hx_refresh
++       jsr ed_fix_view
         lda ed_sel
         beq +
         lda #RF_TEXT                    ; a selection may have changed

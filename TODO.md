@@ -50,3 +50,13 @@ Library
 
 - [ ] `lib/kfile.asm` has the same exposure `kstream` had: it leaves the program's IRQ vector in RAM
       while the DOS runs. It should restore the boot vectors too.
+
+## Hex editor
+
+- Line ends aren't stored as bytes, so they can be deleted (joining two lines) but not typed over or
+  inserted. A typed `0D` goes into the line as a character, and becomes a line end the next time the
+  file is loaded.
+- A line holds 255 bytes, so inserting into a full line, or joining two that wouldn't fit, is refused.
+- It shows the document as it would be saved, which can differ from the file on disk: on loading,
+  tabs in ASCII files become spaces, lines over 255 characters are split, and all line ends become
+  one kind.

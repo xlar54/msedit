@@ -55,6 +55,7 @@ ed_new_doc:
         sta ed_sel
         sta ed_err
         sta ed_err+1
+        sta hx_on
         lda #RF_FRAME | RF_TEXT
         sta ed_rf
         lda #0

@@ -43,6 +43,8 @@ be made, so these differ from it:
 | Cut, copy, paste | MEGA+X, MEGA+C, MEGA+V |
 | Select all (an addition: not in the original) | MEGA+A |
 | Change the case of the selection: UPPER, lower, Sentence, Capitalize Each Word, camelCase, tOGGLE (an addition) | Edit > Change Case |
+| Switch between the text and hex editors (an addition) | MEGA+B, or Edit > Hex Editor; ESC also goes back |
+| In the hex editor: type over the selected byte, insert a byte before it, delete it | Hex digits; INST (SHIFT+DEL); DEL |
 | Select | SHIFT + a movement key |
 | Next link in help, next field in a dialog | TAB |
 

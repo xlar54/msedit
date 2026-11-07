@@ -25,6 +25,7 @@ CMD_SELALL      = 18
 CMD_CHARMAP     = 19
 CMD_FORMAT      = 20
 CMD_CASE        = 21
+CMD_HEX         = 22
 
 ed_menus:
         .word l_u_mfile
@@ -84,6 +85,7 @@ l_u_edit_items:
         #ITEM l_u_i_charmap, l_u_s_charmap, l_u_d_charmap, CMD_CHARMAP
         #DIVIDER
         #ITEM l_u_i_case, 0, l_u_d_case, CMD_CASE
+        #ITEM l_u_i_hex, l_u_s_hex, l_u_d_hex, CMD_HEX
         .word 0
 l_u_search_items:
         #ITEM l_u_i_find, 0, l_u_d_find, CMD_FIND
@@ -121,6 +123,9 @@ l_u_s_selall:   .null "MEGA+A"
 l_u_d_selall:   .null "Selects the whole document"
 l_u_i_case:     .null "C&hange Case..."
 l_u_d_case:     .null "Changes the case of the selected text"
+l_u_i_hex:      .null "He&x Editor"
+l_u_s_hex:      .null "MEGA+B"
+l_u_d_hex:      .null "Switches between the text and hex editors"
 l_u_s_cut:      .null "MEGA+X"
 l_u_s_copy:     .null "MEGA+C"
 l_u_s_paste:    .null "MEGA+V"
@@ -353,13 +358,20 @@ ed_command:
 +       dec a
         asl
         tax
+        jsr l_u_cmd_go
+        ; the hex editor keeps a count of the document's bytes
+        lda hx_on
+        beq +
+        jmp hx_resync
++       rts
+l_u_cmd_go:
         jmp (l_u_cmds,x)
 l_u_cmds:
         .word cmd_new, cmd_open, cmd_save, cmd_saveas, cmd_print, cmd_exit
         .word cmd_cut, cmd_copy, cmd_paste, cmd_clear
         .word cmd_find, cmd_repeat, cmd_change
         .word cmd_display, cmd_started, cmd_keyboard, cmd_about
-        .word ed_select_all, ed_insert_char, ed_format_dialog, ed_change_case
+        .word ed_select_all, ed_insert_char, ed_format_dialog, ed_change_case, hx_toggle
 
 cmd_cut:        jmp ed_cut
 cmd_copy:
@@ -936,7 +948,16 @@ ed_update_menu:
         bra ++
 +       lda #1
 +       sta tui_menu_off + CMD_PASTE
-        rts
+        ; only the text editor has these
+        lda hx_on
+        sta tui_menu_off + CMD_SELALL
+        sta tui_menu_off + CMD_CHARMAP
+        sta tui_menu_off + CMD_FIND
+        sta tui_menu_off + CMD_REPEAT
+        sta tui_menu_off + CMD_CHANGE
+        beq +
+        sta tui_menu_off + CMD_PASTE
++       rts
 
 ;---------------------------------------------------------------------------------------
 ; keys
@@ -957,6 +978,9 @@ ed_key:
         and #KM_MEGA
         beq +
         jmp l_u_mega
++       lda hx_on
+        beq +
+        jmp hx_key
 +       lda tui_ev_mods
         and #KM_CTRL
         beq +
@@ -1028,6 +1052,11 @@ ed_toggle_insert:
 ; MEGA+letter: menus and the clipboard
 l_u_mega:
         lda tui_ev_key
+        cmp #'B'
+        bne +
+        jmp hx_toggle
++       ldx hx_on
+        bne l_u_mg_menu
         cmp #'X'
         bne +
         jmp ed_cut
@@ -1043,6 +1072,7 @@ l_u_mega:
 +       cmp #'I'
         bne +
         jmp ed_insert_char
+l_u_mg_menu:
 +       jsr tui_menu_key
         bcs +
         ldy #1
@@ -1264,7 +1294,10 @@ ed_m_down:
 l_u_md_end:
         rts
 l_u_md1:
-        lda tui_mcol
+        lda hx_on
+        beq +
+        jmp hx_m_down
++       lda tui_mcol
         cmp #ED_BAR_COL
         bne +
         jmp l_u_vbar
@@ -1343,7 +1376,10 @@ l_u_cursor_to_mouse:
         rts
 
 ed_m_drag:
-        lda l_u_drag
+        lda hx_on
+        beq +
+        jmp hx_m_drag
++       lda l_u_drag
         cmp #1
         bne +
         jmp l_u_drag_sel
@@ -1374,7 +1410,10 @@ ed_m_up:
 +       rts
 
 ed_m_repeat:
-        lda l_u_drag
+        lda hx_on
+        beq +
+        jmp hx_m_repeat
++       lda l_u_drag
         cmp #1
         bne l_u_mr2
         ; dragging against an edge scrolls
