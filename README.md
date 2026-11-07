@@ -42,6 +42,7 @@ be made, so these differ from it:
 | Insert / overtype | SHIFT+INST/DEL or CTRL+V |
 | Cut, copy, paste | MEGA+X, MEGA+C, MEGA+V |
 | Select all (an addition: not in the original) | MEGA+A |
+| Change the case of the selection: UPPER, lower, Sentence, Capitalize Each Word, camelCase, tOGGLE (an addition) | Edit > Change Case |
 | Select | SHIFT + a movement key |
 | Next link in help, next field in a dialog | TAB |
 

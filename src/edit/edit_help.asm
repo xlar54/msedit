@@ -135,6 +135,9 @@ l_h_select:
         .text "     Pages                      SHIFT+F9, SHIFT+F11", NL, NL
         .text " Or drag with the mouse. Double-click selects a word.", NL
         .text " MEGA+A, or Select All on the Edit menu, selects the whole document.", NL, NL
+        .text " Change Case, on the Edit menu, makes the selection upper case, lower", NL
+        .text " case, sentence case, capitalized words or camelCase, or toggles it.", NL
+        .text " camelCase also removes the spaces, - and _ between words.", NL, NL
         .text " What you type replaces the selection. TAB and SHIFT+TAB indent and", NL
         .text " unindent every selected line.", NL
         .byte 0

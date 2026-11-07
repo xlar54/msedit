@@ -82,6 +82,10 @@ my_dlg:
         jsr tui_dialog                  ; A = the id of the button pressed, 0 = cancelled
 ```
 
+Buttons are solid blocks: blue, or red for a cancelling button (ID 0), with white text on the
+focused or default one and grey on the others. `tui_dc_btn`, `tui_dc_btnfoc` and `tui_dc_btncan`
+hold the colours. Each has a shadow, so leave the row below a button free, inside the frame.
+
 The file dialog
 ---------------
 

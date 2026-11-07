@@ -28,6 +28,7 @@
 ;   DLG_CHECK row, col, text, var                 var = 0 or 1
 ;   DLG_RADIO row, col, text, var, value          on when var = value
 ;   DLG_BUTTON row, col, text, id, default        default = 1: what RETURN presses.
+;                                                 Its shadow needs the row below it free.
 ;                    col DLG_AUTO: the DLG_AUTO buttons on a row are spaced and centred
 ;   DLG_LIST row, col, width, height, provider, state     framed, with a scroll bar.
 ;       state = .word count, top, selected. provider: A/X = item number -> A/X = string.
@@ -120,6 +121,9 @@ tui_dc_hot:     .byte $7F
 tui_dc_edit:    .byte $70
 tui_dc_editsel: .byte $07
 tui_dc_listsel: .byte $07
+tui_dc_btn:     .byte $17               ; a button: grey on blue
+tui_dc_btnfoc:  .byte $1F               ; the focused or default one: white on blue
+tui_dc_btncan:  .byte $40               ; the background of a cancelling button (ID 0): red
 
 tui_dlg_result: .byte 0
 tui_dlg_focus:  .byte $ff
@@ -621,8 +625,8 @@ l_dl_draw_button:
         ldx l_dl_row
         ldy l_dl_col
         jsr tui_goto
-        ; the focused button, or the default one when no button has focus
-        lda tui_dc_box
+        ; a solid block. Bright for the focused button, or the default one when no button has focus
+        lda tui_dc_btn
         sta l_dl_t2
         ldx l_dl_foc
         cpx l_dl_rd
@@ -638,27 +642,46 @@ l_dl_draw_button:
         cmp #DC_BUTTON
         beq l_dl_b_put
 l_dl_b_hi:
-        lda tui_dc_hot
+        lda tui_dc_btnfoc
         sta l_dl_t2
 l_dl_b_put:
         ldx l_dl_rd
         jsr l_dl_ctl
+        ldy #L_DC_ID
+        lda (tui_dp),y
+        bne +
         lda l_dl_t2
-        jsr tui_setattr
-        lda #'<'
-        jsr tui_putc
-        lda tui_dc_box
+        and #$0F
+        ora tui_dc_btncan
+        sta l_dl_t2
++       lda l_dl_t2
         jsr tui_setattr
         lda #32
-        jsr tui_putc
+        ldx #2
+        jsr tui_rep
         jsr l_dl_p1
         jsr tui_puts
         lda #32
-        jsr tui_putc
-        lda l_dl_t2
+        ldx #2
+        jsr tui_rep
+        ; its shadow: half a cell to the right, half a cell below. Keep the row under a button free.
+        lda tui_dc_box
+        and #$F0
         jsr tui_setattr
-        lda #'>'
-        jmp tui_putc
+        lda #TG_LOWER
+        jsr tui_putc
+        ldx l_dl_row
+        inx
+        ldy l_dl_col
+        iny
+        jsr tui_goto
+        jsr l_dl_p1
+        jsr l_dl_slen
+        clc
+        adc #4
+        tax
+        lda #TG_UPPER
+        jmp tui_rep
 
 ; X = control: A = its type (tui_dp moves)
 l_dl_type_of:
@@ -1030,6 +1053,8 @@ l_dl_place:
         jmp tui_cursor_on
 +       cmp #DC_BUTTON
         bne +
+        lda #TUI_WHITE                  ; (on a coloured block)
+        sta tui_cursor_ink
         ldy l_dl_col
         iny
         iny

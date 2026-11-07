@@ -548,7 +548,7 @@ L_TFD_FIELD        = 1                     ; (control numbers)
 L_TFD_LIST         = 3
 L_TFD_RADIO        = 5
 l_tfd_file_dlg:
-        #DLG 21, 50, l_tfd_t_open, l_tfd_file_hook
+        #DLG 22, 50, l_tfd_t_open, l_tfd_file_hook
 l_tfd_file_title = l_tfd_file_dlg + 2
         #DLG_LABEL 2, 2, l_tfd_filename
         #DLG_TEXT 2, 14, 32, tfd_name, 32, 1

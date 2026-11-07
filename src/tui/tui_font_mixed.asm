@@ -1,7 +1,7 @@
 ; src/tui/tui_font_mixed.asm - the bundled part of the TUI_CHARSET = 1 font, in the same style as
 ; tui_font.asm, from which these are taken: the TUI's lines and arrows, and ASCII. The rest of the
 ; font, PETSCII's graphics, comes from ROM (tui_petscii.asm).
-TUI_LOW_GLYPHS = 17
+TUI_LOW_GLYPHS = 19
 tui_font_low:
         .byte $00, $00, $00, $00, $FF, $00, $00, $00 ; TG_HLINE
         .byte $18, $18, $18, $18, $18, $18, $18, $18 ; TG_VLINE
@@ -20,6 +20,8 @@ tui_font_low:
         .byte $02, $0E, $3E, $FE, $3E, $0E, $02, $00 ; TG_LLINK
         .byte $80, $E0, $F8, $FE, $F8, $E0, $80, $00 ; TG_RLINK
         .byte $00, $00, $18, $3C, $3C, $18, $00, $00 ; TG_BULLET
+        .byte $00, $00, $00, $00, $FF, $FF, $FF, $FF ; TG_LOWER
+        .byte $FF, $FF, $FF, $FF, $00, $00, $00, $00 ; TG_UPPER
 tui_font_ascii:
         .byte $00, $00, $00, $00, $00, $00, $00, $00 ; $20
         .byte $18, $3C, $3C, $18, $18, $00, $18, $00 ; $21

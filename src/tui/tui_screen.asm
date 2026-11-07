@@ -87,6 +87,8 @@ TG_LEFT         = 14
 TG_LLINK        = 15
 TG_RLINK        = 16
 TG_BULLET       = 17
+TG_LOWER        = 18                    ; the lower half of a cell
+TG_UPPER        = 19                    ; the upper half
         .else
 TG_HLINE        = $C4
 TG_VLINE        = $B3
@@ -105,6 +107,8 @@ TG_LEFT         = $1B
 TG_LLINK        = $11
 TG_RLINK        = $10
 TG_BULLET       = $07
+TG_LOWER        = $DC
+TG_UPPER        = $DF
         .endif
 
 tui_r:          .byte 0

@@ -24,6 +24,7 @@ CMD_ABOUT       = 17
 CMD_SELALL      = 18
 CMD_CHARMAP     = 19
 CMD_FORMAT      = 20
+CMD_CASE        = 21
 
 ed_menus:
         .word l_u_mfile
@@ -81,6 +82,8 @@ l_u_edit_items:
         #DIVIDER
         #ITEM l_u_i_selall, l_u_s_selall, l_u_d_selall, CMD_SELALL
         #ITEM l_u_i_charmap, l_u_s_charmap, l_u_d_charmap, CMD_CHARMAP
+        #DIVIDER
+        #ITEM l_u_i_case, 0, l_u_d_case, CMD_CASE
         .word 0
 l_u_search_items:
         #ITEM l_u_i_find, 0, l_u_d_find, CMD_FIND
@@ -116,6 +119,8 @@ l_u_d_format:   .null "Chooses ASCII or PETSCII for this document"
 l_u_i_selall:   .null "Select &All"
 l_u_s_selall:   .null "MEGA+A"
 l_u_d_selall:   .null "Selects the whole document"
+l_u_i_case:     .null "C&hange Case..."
+l_u_d_case:     .null "Changes the case of the selected text"
 l_u_s_cut:      .null "MEGA+X"
 l_u_s_copy:     .null "MEGA+C"
 l_u_s_paste:    .null "MEGA+V"
@@ -155,7 +160,7 @@ l_u_help:       .null "Help"
 
 ; welcome
 l_u_welcome_dlg:
-        #DLG 9, 54, 0, 0
+        #DLG 10, 54, 0, 0
         #DLG_LABEL 2, DLG_AUTO, l_u_w1
         #DLG_LABEL 4, DLG_AUTO, l_u_w2
         #DLG_HLINE 6
@@ -169,7 +174,7 @@ l_u_w4:         .null "ESC: Start editing"
 
 ; about
 l_u_about_dlg:
-        #DLG 8, 44, 0, 0
+        #DLG 9, 44, 0, 0
         #DLG_LABEL 2, DLG_AUTO, l_u_a1
         #DLG_LABEL 3, DLG_AUTO, l_u_a2
         #DLG_HLINE 5
@@ -180,7 +185,7 @@ l_u_a2:         .null "Version 1.0, text in attic RAM"
 
 ; find
 l_u_find_dlg:
-        #DLG 9, 66, l_u_t_find, 0
+        #DLG 10, 66, l_u_t_find, 0
         #DLG_LABEL 2, 2, l_u_findwhat
         #DLG_TEXT 2, 14, 48, ed_find, 127, 0
         #DLG_CHECK 4, 6, l_u_matchcase, ed_find_case
@@ -198,7 +203,7 @@ l_u_wholeword:  .null "Whole Word"
 ID_VERIFY       = 1
 ID_ALL          = 2
 l_u_change_dlg:
-        #DLG 13, 66, l_u_t_change, 0
+        #DLG 14, 66, l_u_t_change, 0
         #DLG_LABEL 2, 2, l_u_findwhat
         #DLG_TEXT 2, 14, 48, ed_find, 127, 0
         #DLG_LABEL 5, 2, l_u_changeto
@@ -234,7 +239,7 @@ l_u_notfound:   .null "Match not found"
 
 ; display
 l_u_display_dlg:
-        #DLG 21, 58, l_u_t_display, l_u_display_hook
+        #DLG 22, 58, l_u_t_display, l_u_display_hook
         #DLG_FRAME 1, 2, 13, 54, l_u_t_colors
         #DLG_LABEL 2, 28, l_u_fore
         #DLG_LABEL 2, 42, l_u_back
@@ -354,7 +359,7 @@ l_u_cmds:
         .word cmd_cut, cmd_copy, cmd_paste, cmd_clear
         .word cmd_find, cmd_repeat, cmd_change
         .word cmd_display, cmd_started, cmd_keyboard, cmd_about
-        .word ed_select_all, ed_insert_char, ed_format_dialog
+        .word ed_select_all, ed_insert_char, ed_format_dialog, ed_change_case
 
 cmd_cut:        jmp ed_cut
 cmd_copy:
@@ -923,6 +928,7 @@ ed_update_menu:
 +       stx tui_menu_off + CMD_CUT
         stx tui_menu_off + CMD_COPY
         stx tui_menu_off + CMD_CLEAR
+        stx tui_menu_off + CMD_CASE
         lda clip_lines
         ora clip_lines+1
         beq +
