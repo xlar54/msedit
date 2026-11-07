@@ -68,6 +68,7 @@ entry:
         .include "edit/edit_ui.asm"
         .include "edit/edit_text.asm"
         .include "edit/edit_hex.asm"
+        .include "edit/edit_undo.asm"
 
         .include "tui/tui_font_mixed.asm"
 

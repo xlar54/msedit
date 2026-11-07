@@ -6,7 +6,8 @@
 ; two-byte table entries, memory never fragments and any line is one lookup away.
 ;
 ; Attic layout:
-;   $8000000 - $87AFFFF  text slots ($7B00 = 31,488 of them)
+;   $8000000 - $879FFFF  text slots ($7A00 = 31,232 of them)
+;   $87A0000             the undo history (edit_undo.asm)
 ;   $87B0000             line table (2 bytes a line)
 ;   $87C0000             clipboard's line table
 ;   $87D0000             stack of free slots
@@ -17,7 +18,8 @@
 ; ed_buf[1..] = characters. ed_flush writes it back.
 ;=======================================================================================
 
-BUF_MAX_SLOTS   = $7B00
+BUF_MAX_SLOTS   = $7A00
+BUF_T_UNDO      = $7A
 BUF_T_LINES     = $7B                   ; address bits 16-23 of each table
 BUF_T_CLIP      = $7C
 BUF_T_FREE      = $7D
@@ -85,6 +87,9 @@ buf_slotptr:
 ; start with an empty document, nothing on the clipboard
 buf_init:
         lda #0
+        sta ue_off
+        sta ue_new
+        sta ue_kind
         sta buf_fresh
         sta buf_fresh+1
         sta buf_nfree
@@ -105,6 +110,7 @@ buf_init:
 
 ; an empty document, keeping what's on the clipboard
 buf_clear_doc:
+        jsr ue_reset
         lda buf_lines
         sta l_buf_n
         lda buf_lines+1
@@ -124,8 +130,16 @@ buf_clear_doc:
         ldy #BUF_T_LINES
         jmp buf_put
 
-; -> A/X = a slot, carry set if there are none left
+; -> A/X = a slot, carry set if there are none left. The undo history gives way if it must.
 buf_alloc:
+        jsr l_buf_alloc_raw
+        bcc +
+        jsr ue_reclaim
+        bcs +
+        jmp l_buf_alloc_raw
++       rts
+
+l_buf_alloc_raw:
         lda buf_nfree
         ora buf_nfree+1
         beq l_buf_a_new
@@ -188,8 +202,16 @@ buf_room:
         sta l_buf_n
         lda #0
         sta l_buf_n+1
-; carry set unless there are l_buf_n slots free
+; carry set unless there are l_buf_n slots free. The undo history gives way if it must.
 buf_room_n:
+        jsr l_buf_room
+        bcc +
+        jsr ue_reclaim
+        bcs +
+        jmp l_buf_room
++       rts
+
+l_buf_room:
         ; available = nfree + (MAX - fresh)
         sec
         lda #<BUF_MAX_SLOTS
@@ -275,6 +297,7 @@ l_buf_tail:
 ; open a gap of l_buf_n entries at line A/X. buf_lines grows. (The DMAgic has no overlap
 ; handling that suits: copy out to scratch and back.)
 buf_open_gap:
+        jsr ue_log_gap
         sta l_buf_at
         stx l_buf_at+1
         jsr l_buf_tail
@@ -407,6 +430,7 @@ buf_read_slot:
 
 ; copy ed_buf into line A/X
 buf_write:
+        jsr ue_log_write
         jsr buf_slot
 ; copy ed_buf into slot A/X
 buf_write_slot:
@@ -428,9 +452,12 @@ buf_write_slot:
         sta tmp5+1
         jmp dma_copy_far
 
-; give back the slots of l_buf_n lines from line A/X
+; give back the slots of l_buf_n lines from line A/X, unless the undo history takes them
 buf_free_lines:
-        sta l_buf_fi
+        jsr ue_log_lines
+        bcs +
+        rts
++       sta l_buf_fi
         stx l_buf_fi+1
         lda l_buf_n
         sta l_buf_fn

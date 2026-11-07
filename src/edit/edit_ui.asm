@@ -26,6 +26,8 @@ CMD_CHARMAP     = 19
 CMD_FORMAT      = 20
 CMD_CASE        = 21
 CMD_HEX         = 22
+CMD_UNDO        = 23
+CMD_REDO        = 24
 
 ed_menus:
         .word l_u_mfile
@@ -76,6 +78,9 @@ l_u_file_items:
         #ITEM l_u_i_exit, 0, l_u_d_exit, CMD_EXIT
         .word 0
 l_u_edit_items:
+        #ITEM l_u_i_undo, l_u_s_undo, l_u_d_undo, CMD_UNDO
+        #ITEM l_u_i_redo, l_u_s_redo, l_u_d_redo, CMD_REDO
+        #DIVIDER
         #ITEM l_u_i_cut, l_u_s_cut, l_u_d_cut, CMD_CUT
         #ITEM l_u_i_copy, l_u_s_copy, l_u_d_copy, CMD_COPY
         #ITEM l_u_i_paste, l_u_s_paste, l_u_d_paste, CMD_PASTE
@@ -123,6 +128,12 @@ l_u_s_selall:   .null "MEGA+A"
 l_u_d_selall:   .null "Selects the whole document"
 l_u_i_case:     .null "C&hange Case..."
 l_u_d_case:     .null "Changes the case of the selected text"
+l_u_i_undo:     .null "&Undo"
+l_u_s_undo:     .null "MEGA+Z"
+l_u_d_undo:     .null "Takes back the last change"
+l_u_i_redo:     .null "&Redo"
+l_u_s_redo:     .null "MEGA+Y"
+l_u_d_redo:     .null "Puts back what Undo took back"
 l_u_i_hex:      .null "He&x Editor"
 l_u_s_hex:      .null "MEGA+B"
 l_u_d_hex:      .null "Switches between the text and hex editors"
@@ -371,7 +382,7 @@ l_u_cmds:
         .word cmd_cut, cmd_copy, cmd_paste, cmd_clear
         .word cmd_find, cmd_repeat, cmd_change
         .word cmd_display, cmd_started, cmd_keyboard, cmd_about
-        .word ed_select_all, ed_insert_char, ed_format_dialog, ed_change_case, hx_toggle
+        .word ed_select_all, ed_insert_char, ed_format_dialog, ed_change_case, hx_toggle, ed_undo, ed_redo
 
 cmd_cut:        jmp ed_cut
 cmd_copy:
@@ -887,11 +898,13 @@ ed_main:
         ldy #HT_GUIDE
         jsr l_u_help_go
 ed_loop:
+        jsr ue_after
         jsr ed_report
         jsr ed_update_menu
         jsr ed_refresh
 ed_loop_noref:
         jsr tui_wait_event
+        jsr ue_event
         cmp #EV_KEY
         bne +
         jsr ed_key
@@ -948,6 +961,24 @@ ed_update_menu:
         bra ++
 +       lda #1
 +       sta tui_menu_off + CMD_PASTE
+        ; is there anything to undo or redo?
+        lda ue_sp
+        ora ue_sp+1
+        beq +
+        lda #0
+        bra ++
++       lda #1
++       sta tui_menu_off + CMD_UNDO
+        lda ue_rsp
+        cmp #<UE_TOP
+        bne +
+        lda ue_rsp+1
+        cmp #>UE_TOP
+        bne +
+        lda #1
+        bra ++
++       lda #0
++       sta tui_menu_off + CMD_REDO
         ; only the text editor has these
         lda hx_on
         sta tui_menu_off + CMD_SELALL
@@ -1055,6 +1086,12 @@ l_u_mega:
         cmp #'B'
         bne +
         jmp hx_toggle
++       cmp #'Z'
+        bne +
+        jmp ed_undo
++       cmp #'Y'
+        bne +
+        jmp ed_redo
 +       ldx hx_on
         bne l_u_mg_menu
         cmp #'X'

@@ -60,3 +60,9 @@ Library
 - It shows the document as it would be saved, which can differ from the file on disk: on loading,
   tabs in ASCII files become spaces, lines over 255 characters are split, and all line ends become
   one kind.
+
+## Undo
+
+- Running out of slots or history space forgets the whole history, not just the oldest part.
+- After an undo the document always counts as changed, even if it's back to what was saved.
+- New and Open clear the history, and it isn't kept across files.

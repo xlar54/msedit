@@ -4,7 +4,7 @@
 ; Offsets count the bytes as they'd be saved: each line's text, then a line end between
 ; lines. A byte's found by walking the line slots from the last one looked at, so moving
 ; about is quick and nothing has to be held in memory but the position. Edits go straight
-; to the line slot in attic. Line ends aren't stored as bytes, so they can't be typed over,
+; to the line in attic. Line ends aren't stored as bytes, so they can't be typed over,
 ; but deleting one joins its two lines. The selection can also be one past the last byte,
 ; where typing adds to the document.
 ;
@@ -900,9 +900,10 @@ hx_ty_on:
         sta ed_err+1
 hx_ty_end:
         rts
-+       lda hx_sc
-        inc a
-        taz
++       lda hx_cl
+        ldx hx_cl+1
+        jsr buf_read
+        ldx hx_sc
         lda hx_nib
         bne hx_ty_low
         lda hx_i
@@ -911,27 +912,31 @@ hx_ty_end:
         asl
         asl
         sta hx_i
-        lda [ed_lp],z
+        lda ed_buf+1,x
         and #$0F
         ora hx_i
-        sta [ed_lp],z
-        ldz #0
+        sta ed_buf+1,x
+        jsr hx_ty_put
         lda #1
         sta hx_nib
-        sta ed_modified
         lda #RF_TEXT
         tsb ed_rf
         rts
 hx_ty_low:
-        lda [ed_lp],z
+        lda ed_buf+1,x
         and #$F0
         ora hx_i
-        sta [ed_lp],z
-        ldz #0
-        lda #1
-        sta ed_modified
+        sta ed_buf+1,x
+        jsr hx_ty_put
         jsr hx_right
         jmp hx_moved
+hx_ty_put:
+        lda hx_cl
+        ldx hx_cl+1
+        jsr buf_write
+        lda #1
+        sta ed_modified
+        rts
 
 ;---------------------------------------------------------------------------------------
 ; inserting and deleting

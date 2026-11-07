@@ -778,6 +778,16 @@ ed_format_dialog:
         jsr tui_dialog
         cmp #ID_OK
         bne l_t_fd_end
+        ; undo can take this back, even if no text changes
+        lda l_t_v_set
+        cmp tui_pet_set
+        bne l_t_fd_mark
+        lda l_t_v_fmt
+        cmp doc_pet
+        beq l_t_fd_apply
+l_t_fd_mark:
+        jsr ue_mark
+l_t_fd_apply:
         lda l_t_v_set
         sta tui_pet_set
         lda l_t_v_fmt

@@ -4,6 +4,7 @@
 ;=======================================================================================
         .virtual TUI_ZP_END
 ed_lp:          .dword ?                ; the text slot being read
+ue_p:           .dword ?                ; the undo history
 zp_end:
         .endv
         .cerror zp_end > $90, "base page variables overflow into KERNAL space"

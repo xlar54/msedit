@@ -41,6 +41,7 @@ be made, so these differ from it:
 | Delete at the cursor | CTRL+G or ALT+INST/DEL |
 | Insert / overtype | SHIFT+INST/DEL or CTRL+V |
 | Cut, copy, paste | MEGA+X, MEGA+C, MEGA+V |
+| Undo, redo (an addition) | MEGA+Z, MEGA+Y |
 | Select all (an addition: not in the original) | MEGA+A |
 | Change the case of the selection: UPPER, lower, Sentence, Capitalize Each Word, camelCase, tOGGLE (an addition) | Edit > Change Case |
 | Switch between the text and hex editors (an addition) | MEGA+B, or Edit > Hex Editor; ESC also goes back |
@@ -96,7 +97,8 @@ Memory:
 | Font image, while starting up | `$16000`-`$167FF` |
 | Colour RAM | `$FF80800` |
 | Glyphs | `$40000`-`$5FFFF` |
-| Text slots | Attic `$8000000`-`$87AFFFF` |
+| Text slots | Attic `$8000000`-`$879FFFF` |
+| Undo history | Attic `$87A0000` (old text stays in text slots) |
 | Line table, clipboard table, free stack, scratch | Attic `$87B0000`, `$87C0000`, `$87D0000`, `$87E0000` |
 | Saved screens | Attic `$87F0000` |
 

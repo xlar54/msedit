@@ -138,6 +138,8 @@ l_h_select:
         .text " Change Case, on the Edit menu, makes the selection upper case, lower", NL
         .text " case, sentence case, capitalized words or camelCase, or toggles it.", NL
         .text " camelCase also removes the spaces, - and _ between words.", NL, NL
+        .text " MEGA+Z undoes the last change, a word at a time when typing, and MEGA+Y", NL
+        .text " puts it back. New and Open start the history again.", NL, NL
         .text " MEGA+B, or Hex Editor on the Edit menu, shows the document's bytes.", NL
         .text " Pick one with the cursor keys or the mouse and type hex digits over", NL
         .text " it. INST puts a new byte before it and DEL removes it; removing a line", NL
