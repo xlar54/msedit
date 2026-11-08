@@ -8,7 +8,9 @@
         .include "lib/zp.asm"
 
         * = PLUGIN_BASE
-        #PLUGIN_HEADER "Insert &Date and Time", "Types the date and time at the cursor", start
+        #PLUGIN_BEGIN 1
+        #PLUGIN_COMMAND start
+        #PLUGIN_TEXT "Insert &Date and Time", "Types the date and time at the cursor"
 
 l_noclock:      .null "The real-time clock isn't giving the time"
 

@@ -75,5 +75,9 @@ Library
 ## Plugins
 
 - [ ] Try one on real hardware: loading from the disk, and the window coming back.
-- [ ] The BASIC 65 tokenizer plugin, then the assembler.
+- [ ] Assembler plugin: `.include` and `.binary` (from the disk), `.proc`/`.block` scopes,
+      `.section`/`.dsection`, `.for`, 64tass's functions, and a listing or label file.
+- [ ] Assembler plugin: try a bigger real program (one of the library's examples, without its
+      includes) against 64tass.
+- [ ] BASIC plugin: try a program saved by it in BASIC 65 itself (LOAD, LIST, RUN); test on a newer ROM.
 - [ ] The resident part must stay below `$8000` (`PLUGIN_BASE`): about 1 KB is left.

@@ -2,9 +2,10 @@
 ; edit/edit_plugin.asm - running plugins (src/plugin/msedit_api.inc). Resident: everything
 ; here runs while a plugin is in the window, except where it says otherwise.
 ;
-;   ed_plugin_run   X = which plugin (from 0): put the window aside, load the plugin, call it,
+;   ed_plugin_run   X = which command (from 0): put the window aside, load its plugin, call it,
 ;                   put the window back
-;   pl_count, pl_names, pl_menus, pl_descs   the plugins found (edit_plugins.asm fills them)
+;   pl_nfiles, pl_names        the plugin files found (edit_plugins.asm fills these)
+;   pl_count, pl_menus, pl_descs, pl_cfile, pl_ck   their commands: each one's file and number
 ;=======================================================================================
 
 PL_MAX          = 8
@@ -18,8 +19,13 @@ PL_WINDOW_LEN   = $C000 - plugin_window
         .cerror PL_SAVE + PL_WINDOW_LEN > $1F800, "the window doesn't fit in bank 1"
 
         .section bss
-pl_count:       .byte ?
-pl_cur:         .byte ?
+pl_count:       .byte ?                 ; commands
+pl_nfiles:      .byte ?
+pl_cur:         .byte ?                 ; the file being run
+pl_k:           .byte ?                 ; which of its commands
+pl_entry:       .word ?
+pl_cfile:       .fill PL_MAX
+pl_ck:          .fill PL_MAX
 pl_cursor:      .byte ?                 ; 1 = the line buffer holds the cursor's line
 pl_olddev:      .byte ?
 pl_l:           .word ?
@@ -96,7 +102,18 @@ l_pl_copy:
 
 ; ed_plugin_run's caller is in the window: it comes back only after the window has
 ed_plugin_run:
-        stx pl_cur
+        lda pl_cfile,x
+        sta pl_cur
+        lda pl_ck,x
+        sta pl_k
+        ; its entry: PLUGIN_BASE + 5 + 3 * k
+        asl
+        adc pl_k
+        adc #<(PLUGIN_BASE + 5)
+        sta pl_entry
+        lda #>(PLUGIN_BASE + 5)
+        adc #0
+        sta pl_entry+1
         jsr ed_flush
         lda hx_on
         beq +
@@ -111,7 +128,7 @@ ed_plugin_run:
         bcs l_pl_failed
         lda #0
         sta pl_cursor
-        jsr PLUGIN_BASE + 4
+        jsr l_pl_call
         jsr ed_flush
         jsr l_pl_back
         ; the cursor's line may have moved or gone
@@ -130,6 +147,8 @@ ed_plugin_run:
         lda #0
         sta ed_dirty
         rts
+l_pl_call:
+        jmp (pl_entry)
 l_pl_failed:
         sta ed_err
         stx ed_err+1
@@ -206,7 +225,15 @@ l_pl_ld_end:
         lda PLUGIN_BASE + 3
         cmp #PLUGIN_API + 1
         bcs l_pl_ld_bad2
-        lda PLUGIN_BASE + 4
+        lda pl_k
+        cmp PLUGIN_BASE + 4
+        bcs l_pl_ld_bad2
+        lda pl_entry
+        sta pl_p
+        lda pl_entry+1
+        sta pl_p+1
+        ldy #0
+        lda (pl_p),y
         cmp #$4C                        ; JMP
         bne l_pl_ld_bad2
         clc

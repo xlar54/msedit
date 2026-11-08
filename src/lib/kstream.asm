@@ -28,6 +28,7 @@
 ;                  bytes: A-Z stay $41-$5A, a-z become $C1-$DA (see MEGA65_NOTES section 10)
 ;   kst_rewind     before reading an open file a byte at a time
 ;   kst_getc       A = the next byte of the open file, carry set at the end. Fills from the drive.
+;                  Changes X (and Y when it fills): keep loop counters in memory.
 ;   kst_fill       the next block for kst_getc. kst_avail = bytes.
 ;   kst_exists     A/X = a name: carry clear if it's on disk. A = the drive's reply: 00 or 63
 ;                  there, 62 not, anything else is other trouble (the text is in KS_BUF).

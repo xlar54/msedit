@@ -6,7 +6,8 @@
 ; two-byte table entries, memory never fragments and any line is one lookup away.
 ;
 ; Attic layout:
-;   $8000000 - $879FFFF  text slots ($7A00 = 31,232 of them)
+;   $8000000 - $877FFFF  text slots ($7800 = 30,720 of them)
+;   $8780000 - $879FFFF  the plugins' (PLUGIN_ATTIC in plugin/msedit_api.inc): never touched here
 ;   $87A0000             the undo history (edit_undo.asm)
 ;   $87B0000             line table (2 bytes a line)
 ;   $87C0000             clipboard's line table
@@ -18,7 +19,7 @@
 ; ed_buf[1..] = characters. ed_flush writes it back.
 ;=======================================================================================
 
-BUF_MAX_SLOTS   = $7A00
+BUF_MAX_SLOTS   = $7800
 BUF_T_UNDO      = $7A
 BUF_T_LINES     = $7B                   ; address bits 16-23 of each table
 BUF_T_CLIP      = $7C

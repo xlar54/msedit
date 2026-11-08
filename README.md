@@ -3,7 +3,7 @@ MSEdit
 
 A full-screen text editor for the MEGA65 that works like the MS-DOS 6 editor: pull-down menus,
 dialogs, a clipboard, find and change, and both the keyboard and a 1351 mouse throughout. The text
-lives in attic RAM, so a document can reach about 31,000 lines of up to 255 characters each.
+lives in attic RAM, so a document can reach about 30,700 lines of up to 255 characters each.
 
 The text user interface is a separate library in [`src/tui/`](src/tui/README.md), for use in other
 programs.
@@ -110,7 +110,8 @@ Memory:
 | Font image, while starting up | `$16000`-`$167FF` |
 | Colour RAM | `$FF80800` |
 | Glyphs | `$40000`-`$5FFFF` |
-| Text slots | Attic `$8000000`-`$879FFFF` |
+| Text slots | Attic `$8000000`-`$877FFFF` |
+| Plugins' own memory | Attic `$8780000`-`$879FFFF` (128 KB) |
 | Undo history | Attic `$87A0000` (old text stays in text slots) |
 | Line table, clipboard table, free stack, scratch | Attic `$87B0000`, `$87C0000`, `$87D0000`, `$87E0000` |
 | Saved screens | Attic `$87F0000` |
@@ -134,9 +135,42 @@ Plugins
 -------
 
 Plugins add commands to a **Plugins** menu, between Options and Help. MSEdit is complete without
-them: if there are no `*.MSP` files on drive 8, the menu isn't there. The disk comes with one,
-`DATETIME.MSP`, which types the date and time at the cursor. `src/plugin/README.md` says how to write
-one.
+them: if there are no `*.MSP` files on drive 8, the menu isn't there. `src/plugin/README.md` says how
+to write one. The disk comes with three:
+
+| Plugin | Commands |
+|---|---|
+| `ASM.MSP` | **Assemble** assembles the document, 64tass source for the 45GS02, into a `PRG`. |
+| `BASIC.MSP` | **Open BASIC Program** lists a tokenized BASIC 65 `PRG` as a new text document. **Save as BASIC Program** tokenizes the document into a `PRG` at `$2001`. |
+| `DATETIME.MSP` | **Insert Date and Time** types the date and time at the cursor, from the real-time clock. |
+
+The assembler takes the same source as `64tass --cbm-prg -C`, and makes the same bytes:
+
+* **Instructions:** every 6502, 65C02, 65CE02 and 45GS02 instruction and addressing mode. That
+  includes `[zp],z`, the Q instructions (`ldq`, `adq`, `asl q` and so on) and `rmb`/`bbr n,zp`.
+  Branches go long when a short one won't reach, and zero page is used where it fits; `@b` and
+  `@w` choose.
+* **Labels:** labels (case sensitive), constants (`=`, `:=`, `.var`), `_local` labels, `+` and `-`
+  anonymous labels, `* =` and `*`.
+* **Expressions:** C's operators with 64tass's precedence, division rounding down as 64tass's does,
+  `<` and `>`, and numbers in hex, binary, decimal and `'c'`.
+* **Directives:** `.byte` `.char` `.text` `.null` `.word` `.addr` `.rta` `.long` `.dword` (with `?`),
+  `.fill`, `.align`, `.enc "none"`/`"screen"`, `.if`/`.elsif`/`.else`/`.endif` and `.ifeq` and the
+  rest, `.macro` and `.segment` (`\1`, `\name`, defaults), `.rept`, `.virtual`, `.logical`,
+  `.comment`, `.cerror`/`.error`, `.cpu`, `.end`.
+* **Passes:** as many as it takes for the sizes to settle, up to 10.
+
+Not yet: `.include`, `.binary`, `.proc`/`.block` scopes, `.section`, `.for`, and 64tass's functions.
+Mnemonics are also taken in capitals (64tass with `-C` takes them only in lower case). An error is
+shown with its line number and the cursor goes to it. If all is well, it says where the program is and
+how big, and offers to save it, under the document's name without its extension.
+
+The BASIC plugin reads the keyword tables from the machine's own ROM, so it matches the BASIC it
+runs. A listed program saves back byte for byte: control codes in strings stay as their bytes (shown
+reversed), and tokens the ROM doesn't know stay as theirs. Saving tokenizes the longest keyword at
+each place, except in quotes, after `REM` and in `DATA`, and checks that every line has a number,
+that they go up and that none is over 63999. The document gets no name, so File > Save can't
+overwrite the program with text.
 
 ASCII and PETSCII
 -----------------

@@ -2,8 +2,8 @@
 ; edit/edit_plugins.asm - finding plugins at boot, and the Plugins menu. In the plugin
 ; window: it only runs when no plugin is loaded.
 ;
-;   ed_plugins_scan   read the headers of drive 8's *.MSP files, and make the Plugins menu,
-;                     or take it off the bar if there are none
+;   ed_plugins_scan   read the headers of drive 8's *.MSP files, and make the Plugins menu from
+;                     their commands, or take it off the bar if there are none
 ;=======================================================================================
 
 l_ps_pattern:   .null "*.MSP"
@@ -12,10 +12,15 @@ l_ps_i:         .byte 0
 l_ps_n:         .byte 0
 l_ps_menu:      .word 0
 l_ps_desc:      .word 0
+l_ps_cmds:      .byte 0                 ; the commands in this file
+l_ps_k:         .byte 0
+l_ps_y:         .byte 0                 ; (kst_getc changes X, and filling may change Y)
+l_ps_first:     .byte 0                 ; pl_count before this file
 
 ed_plugins_scan:
         lda #0
         sta pl_count
+        sta pl_nfiles
         lda #8
         jsr tfd_set_unit
         lda #<l_ps_pattern
@@ -33,6 +38,9 @@ l_ps_entry:
 +       lda pl_count
         cmp #PL_MAX
         bcs l_ps_done
+        lda pl_nfiles
+        cmp #PL_MAX
+        bcs l_ps_done
         ; a PRG?
         ldx l_ps_i
         jsr tfd_entry_ptr
@@ -47,7 +55,7 @@ l_ps_entry:
         bne -
         ldz #0
         ; its name goes where the next plugin's would
-        lda pl_count
+        lda pl_nfiles
         jsr pl_name_of
         sta tui_str
         stx tui_str+1
@@ -61,9 +69,10 @@ l_ps_next:
 l_ps_done:
         jmp l_ps_menu_make
 
-; open plugin pl_count and read its header: if it's one for this editor, pl_count goes up
+; open plugin file pl_nfiles and read its header: if it's one for this editor, its commands go
+; on the list
 l_ps_header:
-        lda pl_count
+        lda pl_nfiles
         jsr pl_name_of
         ldy #0
         jsr kst_name_put
@@ -77,25 +86,49 @@ l_ps_header:
         bcc +
         jmp kst_close
 +       jsr kst_rewind
-        ; the load address, "MSP", the version, a JMP
-        ldx #0
+        ; the load address, "MSP", the version, how many commands, a JMP for each
+        lda pl_count
+        sta l_ps_first
+        lda #0
+        sta l_ps_n
 -       jsr kst_getc
         bcs l_ps_h_bad
+        ldx l_ps_n
         cmp l_ps_start,x
         bne l_ps_h_bad
-        inx
-        cpx #5
+        inc l_ps_n
+        lda l_ps_n
+        cmp #5
         bne -
         jsr kst_getc
         bcs l_ps_h_bad
         cmp #PLUGIN_API + 1
         bcs l_ps_h_bad
         jsr kst_getc
+        bcs l_ps_h_bad
+        cmp #0
+        beq l_ps_h_bad
+        cmp #PL_MAX + 1
+        bcs l_ps_h_bad
+        sta l_ps_cmds
+        sta l_ps_n
+-       jsr kst_getc
         cmp #$4C
         bne l_ps_h_bad
         jsr kst_getc
         jsr kst_getc
-        ; the menu text and the description
+        dec l_ps_n
+        bne -
+        ; each command's menu text and description, while there's room on the menu
+        lda #0
+        sta l_ps_k
+l_ps_cmd:
+        lda l_ps_k
+        cmp l_ps_cmds
+        beq l_ps_h_good
+        lda pl_count
+        cmp #PL_MAX
+        beq l_ps_h_good
         lda pl_count
         jsr l_ps_menu_at
         sta l_ps_menu
@@ -114,8 +147,21 @@ l_ps_header:
         ldy #PL_DESC_LEN - 1
         jsr l_ps_string
         bcs l_ps_h_bad
+        ldx pl_count
+        lda pl_nfiles
+        sta pl_cfile,x
+        lda l_ps_k
+        sta pl_ck,x
         inc pl_count
+        inc l_ps_k
+        bra l_ps_cmd
+l_ps_h_good:
+        inc pl_nfiles
+        jmp kst_close
 l_ps_h_bad:
+        ; none of this file's commands, then
+        lda l_ps_first
+        sta pl_count
         jmp kst_close
 l_ps_start:     .byte <PLUGIN_BASE, >PLUGIN_BASE
                 .text "MSP"
@@ -157,15 +203,18 @@ l_ps_string:
         sta tui_str
         stx tui_str+1
         sty l_ps_n
-        ldy #0
+        lda #0
+        sta l_ps_y
 -       jsr kst_getc
         bcs l_ps_s_end
+        ldy l_ps_y
         cpy l_ps_n
         bcs +                           ; (no room: read to the 0 anyway)
         sta (tui_str),y
-        iny
+        inc l_ps_y
 +       cmp #0
         bne -
+        ldy l_ps_y
         dey
         lda #0
         sta (tui_str),y

@@ -2,33 +2,44 @@
 ; plugin/msedit_api.inc - what an MSEdit plugin includes. Interface version 1.
 ;
 ; A plugin is a PRG file named NAME.MSP on drive 8, assembled with --cbm-prg to load at
-; PLUGIN_BASE ($8000), up to PLUGIN_END ($BFFF). It starts with #PLUGIN_HEADER. MSEdit finds
-; plugins at boot and lists them on a Plugins menu, which isn't there if there are none.
+; PLUGIN_BASE ($8000), up to PLUGIN_END ($BFFF). It starts with a header giving one or more
+; commands. MSEdit finds plugins at boot and lists their commands on a Plugins menu, which
+; isn't there if there are none. Eight commands in all, from every plugin, fit on it.
 ;
-; Choosing one: MSEdit puts the code that was at PLUGIN_BASE aside, loads the plugin there,
-; calls its entry with JSR, and when it returns with RTS puts everything back and redraws.
-; One plugin run is one step for Undo.
+; Choosing a command: MSEdit puts the code that was at PLUGIN_BASE aside, loads the plugin
+; there, calls the command's entry with JSR, and when it returns with RTS puts everything back
+; and redraws. One command run is one step for Undo.
 ;
 ; A plugin talks to the editor only through the jump table and the variable table below.
 ; Their addresses never change: new entries go on the end and raise PLUGIN_API, and a plugin
 ; whose header asks for a newer version than the editor has isn't listed.
 ;
-; A plugin may use the base page from $02 to the editor's zp_end freely between calls (the
-; library's tmp0-tmp7 and ptr0-ptr3 are there), but nothing is kept there for it. The
-; interrupt runs as normal. Don't call the KERNAL directly: use the file entries, which go
-; through the editor's trampoline.
+; A plugin may use the library's ptr0-ptr2, tmp0-tmp7 and txt_ptr on the base page. Any entry
+; may change them, so set them up again after each call. Leave the rest alone: frame_count is
+; the interrupt's. API_GETC changes X (and Y when it reads the next block). Don't call the
+; KERNAL directly: use the file entries, which go through the editor's trampoline.
 ;=======================================================================================
 
 PLUGIN_API      = 1                     ; the interface this file describes
 PLUGIN_BASE     = $8000
 PLUGIN_END      = $BFFF
+PLUGIN_ATTIC    = $8780000              ; 128 KB of attic RAM that's the plugins' own, to
+PLUGIN_ATTIC_END = $879FFFF             ;   $879FFFF: the editor never touches it
 
-; The header: the menu text (an & before a letter makes it the hot key) and a line for the
-; status bar.
-PLUGIN_HEADER .macro menu, desc, entry
+; The header, at PLUGIN_BASE:
+;       #PLUGIN_BEGIN 2                         "MSP", the version, how many commands
+;       #PLUGIN_COMMAND open                    a JMP to each: PLUGIN_BASE + 5 + 3 * n
+;       #PLUGIN_COMMAND save
+;       #PLUGIN_TEXT "&Open...", "Loads it"     each one's menu text (an & before a letter
+;       #PLUGIN_TEXT "&Save...", "Saves it"     makes it the hot key) and status bar line
+PLUGIN_BEGIN .macro count
         .text "MSP"
-        .byte PLUGIN_API
+        .byte PLUGIN_API, \count
+        .endmacro
+PLUGIN_COMMAND .macro entry
         jmp \entry
+        .endmacro
+PLUGIN_TEXT .macro menu, desc
         .null \menu
         .null \desc
         .endmacro
@@ -59,8 +70,9 @@ API_SELECTION   = API_TABLE + 24        ; carry clear if there's a selection: PV
 API_DIALOG      = API_TABLE + 27        ; A/X = a dialog table: tui_dialog (src/tui/tui_dialog.asm)
 API_MSGBOX      = API_TABLE + 30        ; A/X = text, Y = 0 OK, 1 Yes/No/Cancel, 2 OK/Cancel:
                                         ;   A = 1 OK or Yes, 2 No, 0 Cancel
-API_FILE_DIALOG = API_TABLE + 33        ; A = 0 Open, 1 Save: carry clear and the name in
-                                        ;   PV_FILE_NAME if one was chosen
+API_FILE_DIALOG = API_TABLE + 33        ; A = 0 Open, 1 Save: A = 1 and the name in PV_FILE_NAME
+                                        ;   if one was chosen, A = 0 if cancelled. (It starts with
+                                        ;   PV_FILE_NAME's name. Saving: ask before replacing.)
 API_STATUS      = API_TABLE + 36        ; A/X = text for the status bar, until the editor redraws it
 ; files (lib/kstream.asm: on drive PV_KST_DEV)
 API_OPEN        = API_TABLE + 39        ; A = the name's length in PV_KST_NAME, with PV_KST_SA set.
