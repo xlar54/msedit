@@ -20,8 +20,12 @@ ed_attr_status: .byte $3F               ; white on cyan
 ed_attr_pos:    .byte $30               ; the divider and line:column: black on cyan
 ed_scrollbars:  .byte 1
 
+        .section bss
 ed_name:        .fill 17                ; the file's name as shown, "" = not named
+        .send
 l_v_untitled:   .null "Untitled"
+l_u_ok:         .null "OK"                  ; (button names for every dialog)
+l_u_cancel:     .null "Cancel"
 l_v_status1:    .null " MSEdit   <F1=Help> ALT = menus"
 l_v_menubar:    .null " F1=Help   RETURN=Display Menu   ESC=Cancel   Arrows=Next Item"
 l_v_fhelp:      .null " F1=Help ",TG_VLINE," "

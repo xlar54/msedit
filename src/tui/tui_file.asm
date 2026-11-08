@@ -47,7 +47,9 @@ TFD_PATH_BASE   = TFD_DIR_BASE + TFD_DIR_MAX * TFD_ENTRY    ; 544 bytes
 
 tfd_dir         = TFD_DIR_BASE
 l_tfd_path      = TFD_PATH_BASE
+        .section bss
 l_tfd_row:      .fill TFD_ENTRY         ; an entry fetched for showing
+        .send
 l_tfd_level:    .fill TFD_NAME_LEN + 1  ; a level of the path fetched for sending
 tfd_dir_state:
 tfd_dir_count:  .word 0
@@ -62,8 +64,12 @@ TFD_ENTRY        = TFD_NAME_LEN + 5
 TFD_PATH_MAX     = 8
 
 tfd_unit:        .byte 8                 ; the drive in use
+        .section bss
 l_tfd_depth:     .fill 4                 ; for each drive, how far into CBM subdirectories
+        .send
+        .section bss
 l_tfd_noup:      .fill 4                 ; for each drive, 1 = its root has no parent
+        .send
 l_tfd_dotdot:    .null ".."
 l_tfd_type_dir:  .null "DIR"
 l_tfd_cmd_part:  .null "/0:"
@@ -540,7 +546,9 @@ l_tfd_inq:       .byte 0
 l_tfd_got:       .byte 0
 l_tfd_tyn:       .byte 0
 l_tfd_flag:      .byte 32
+        .section bss
 l_tfd_ty:        .fill 3
+        .send
 l_tfd_dr_first:  .byte 0
 l_tfd_name:      .fill TFD_NAME_LEN + 1
 ; Open and Save As: the same dialog
@@ -577,7 +585,9 @@ tfd_start_unit: .byte 8
 l_tfd_saving:     .byte 0                 ; 1 = this is Save As
 tfd_home_unit:    .byte 8                 ; the drive the document came from
 tfd_moved:       .byte 0                 ; 1 = that drive has since moved to another directory
+        .section bss
 tfd_name:       .fill 34
+        .send
 l_tfd_star:       .null "*"
 l_tfd_nodrive:    .null "That drive isn't responding"
 

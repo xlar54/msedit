@@ -33,23 +33,41 @@ tui_hc_focus:   .byte $0F
 tui_hc_bar:     .byte $3F
 
 tui_help_bank:  .byte 0
+        .section bss
 l_hp_title:     .fill 40
+        .send
 l_hp_table:     .word 0
 l_hp_topic:     .byte 0
 l_hp_top:       .byte 0                 ; first line shown
 l_hp_nlines:    .byte 0
 l_hp_nlinks:    .byte 0
 l_hp_focus:     .byte 0
+        .section bss
 l_hp_back:      .fill 20
+        .send
 l_hp_backn:     .byte 0
 l_hp_text:      .word 0
+        .section bss
 l_hp_lo:        .fill L_HP_MAXLINES     ; start of each line
+        .send
+        .section bss
 l_hp_hi:        .fill L_HP_MAXLINES
+        .send
+        .section bss
 l_hp_lrow:      .fill L_HP_MAXLINKS     ; the links on screen
+        .send
+        .section bss
 l_hp_lcol:      .fill L_HP_MAXLINKS
+        .send
+        .section bss
 l_hp_llen:      .fill L_HP_MAXLINKS
+        .send
+        .section bss
 l_hp_ltopic:    .fill L_HP_MAXLINKS
+        .send
+        .section bss
 l_hp_lhot:      .fill L_HP_MAXLINKS     ; each link's first letter, upper case
+        .send
 l_hp_i:         .byte 0
 l_hp_r:         .byte 0
 l_hp_y:         .byte 0

@@ -71,3 +71,9 @@ Library
 ## Mouse pointer
 
 - [ ] On real hardware, check `TUI_HIDE_SLOP` (3 mouse counts) against a real mouse's jitter: the pointer shouldn't come back while typing, and shouldn't need much of a nudge.
+
+## Plugins
+
+- [ ] Try one on real hardware: loading from the disk, and the window coming back.
+- [ ] The BASIC 65 tokenizer plugin, then the assembler.
+- [ ] The resident part must stay below `$8000` (`PLUGIN_BASE`): about 1 KB is left.

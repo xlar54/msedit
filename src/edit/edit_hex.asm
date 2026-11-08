@@ -18,22 +18,40 @@ HX_COL_CHARS    = 60
 HX_PAGE         = ED_H * 16
 HX_LAST_ROW     = (ED_H - 1) * 16
 
-hx_on:          .byte 0                 ; 1 = the hex editor is showing
+        .section bss
+hx_on:          .byte ?                 ; 1 = the hex editor is showing
+        .send
+        .section bss
 hx_off:         .fill 3                 ; the selected byte, or hx_size for the end
+        .send
+        .section bss
 hx_top:         .fill 3                 ; the offset of the first row: a multiple of 16
+        .send
+        .section bss
 hx_size:        .fill 3                 ; bytes in the document
-hx_nib:         .byte 0                 ; 1 = the high digit's been typed
+        .send
+        .section bss
+hx_nib:         .byte ?                 ; 1 = the high digit's been typed
+        .send
 hx_el:          .byte 1                 ; bytes in a line end
 hx_cl:          .word 0                 ; the line last looked at...
+        .section bss
 hx_cb:          .fill 3                 ; ...and the offset of its first byte
+        .send
+        .section bss
 hx_t:           .fill 3                 ; hx_seek: the offset wanted
+        .send
 hx_sc:          .byte 0                 ; hx_seek: its column, or the line's length if it's in the line end
 hx_se:          .byte 0                 ; hx_seek: 0 = in the text, 1 or 2 = byte of the line end
 hx_len:         .byte 0                 ; the length of the line loaded
 hx_w:           .word 0
+        .section bss
 hx_n:           .fill 3
+        .send
 hx_lastln:      .word 0
+        .section bss
 hx_ro:          .fill 3                 ; the row being drawn: its offset
+        .send
 hx_ri:          .byte 0                 ;   its number in the window
 hx_ci:          .byte 0                 ;   which of its bytes is selected, $FF for none
 hx_i:           .byte 0
@@ -41,8 +59,12 @@ hx_cnt:         .byte 0                 ; bytes in hx_row
 hx_rc:          .byte 0                 ; reading: column
 hx_re:          .byte 0                 ; reading: byte of the line end
 hx_rl:          .word 0                 ; reading: line
+        .section bss
 hx_row:         .fill 16
+        .send
+        .section bss
 hx_fl:          .fill 16                ; 1 = this byte is a line end
+        .send
 hx_attr_eol:    .byte 0
 hx_str_status:  .null " Hex editor  <F1=Help>  INST=insert  DEL=delete  ESC=text"
 hx_str_eol:     .null "Line ends can't be changed here"

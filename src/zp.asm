@@ -5,6 +5,7 @@
         .virtual TUI_ZP_END
 ed_lp:          .dword ?                ; the text slot being read
 ue_p:           .dword ?                ; the undo history
+pl_p:           .word ?                 ; loading a plugin, making the Plugins menu
 zp_end:
         .endv
         .cerror zp_end > $90, "base page variables overflow into KERNAL space"

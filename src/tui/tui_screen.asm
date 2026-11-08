@@ -321,7 +321,9 @@ l_tui_a_row:
         ldz #0
         rts
 
+        .section bss
 l_tui_g:        .fill 8
+        .send
 
 tui_setattr:
         sta tui_attr
@@ -749,7 +751,9 @@ l_tui_dg:
         cpx #5
         bne l_tui_dg
         rts
+        .section bss
 l_tui_buf:      .fill 5
+        .send
 l_tui_tens:     .byte <10000, <1000, <100, <10, <1
 l_tui_tenh:     .byte >10000, >1000, >100, >10, >1
 

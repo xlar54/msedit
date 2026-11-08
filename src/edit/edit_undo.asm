@@ -50,8 +50,12 @@ ue_kind:        .byte 0                 ; the last event's kind
 ue_space:       .byte 0                 ; ...and whether it typed a space
 ue_tline:       .word 0                 ; where the cursor was left
 ue_tcol:        .byte 0
+        .section bss
 ue_cg:          .fill UE_REC            ; the state at the start of this event: a UE_G
+        .send
+        .section bss
 ue_rec:         .fill UE_REC
+        .send
 ue_n:           .byte 0
 ue_a:           .byte 0
 ue_x:           .byte 0

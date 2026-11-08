@@ -29,8 +29,12 @@ l_tp_extra0     = 192
 l_tp_extra1     = 195
 
 tui_pet_set:    .byte 1
+        .section bss
 l_tp_map0:      .fill 128               ; screen code -> slot, for each set
+        .send
+        .section bss
 l_tp_map1:      .fill 128
+        .send
 l_tp_next:      .byte 0
 l_tp_save:      .byte 0
 

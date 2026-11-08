@@ -74,7 +74,11 @@ Architecture
 | `src/edit/edit_view.asm` | Draws the document window and status bar |
 | `src/edit/edit_file.asm` | Load, save and directory |
 | `src/edit/edit_ui.asm` | Menus and dialogs as data, and the main loop |
+| `src/edit/edit_pet.asm` | ASCII and PETSCII: showing, typing and converting |
+| `src/edit/edit_undo.asm` | Undo and redo |
+| `src/edit/edit_plugin.asm`, `edit_api.asm`, `edit_plugins.asm` | Plugins: running them, the interface table, finding them |
 | `src/edit/edit_help.asm` | The help text, assembled by itself into `MSEDIT.HLP` |
+| `src/plugin/`, `src/plugins/` | The plugin interface, and the plugins (see `src/plugin/README.md`) |
 | `src/lib/` | The MEGA65 library. Used here: `system`, `dma`, `mouse`, `hwsprite`, and `kstream`, new for this project |
 
 * **Screen:** 80x25 in Full Colour Mode, so each cell has its own foreground and background. See
@@ -96,7 +100,9 @@ Memory:
 
 | What | Where |
 |---|---|
-| Program | `$2001`-about `$A000` |
+| Program: resident part | `$2001`-about `$7C00`, with the plugin interface at `$2015` |
+| Program: plugin window | About `$7C00`-`$BFFF`. Saved to bank 1 at `$16000` while a plugin runs at `$8000` |
+| Line buffers, then other buffers (cleared at boot) | `$C000`-about `$CA50`, not in the program file |
 | kstream trampoline, BASIC's saved state, disk buffer | `$1600`-`$1EFF` |
 | Screen RAM | `$12000` |
 | File list and path | `$13000`-`$13DEF` |
@@ -123,6 +129,14 @@ Known differences from the MS-DOS editor
   PETSCII, and tabs become spaces on loading.
 * Change's Find and Verify goes from the cursor to the end of the document, without wrapping round.
 * A saved file is always SEQ, even if it was opened as a PRG.
+
+Plugins
+-------
+
+Plugins add commands to a **Plugins** menu, between Options and Help. MSEdit is complete without
+them: if there are no `*.MSP` files on drive 8, the menu isn't there. The disk comes with one,
+`DATETIME.MSP`, which types the date and time at the cursor. `src/plugin/README.md` says how to write
+one.
 
 ASCII and PETSCII
 -----------------

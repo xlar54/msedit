@@ -127,6 +127,11 @@ Memory
 | Help text (`tui_help.asm`) | Wherever you put it: any chip-RAM bank | `tui_help_bank` |
 | Sprites | 0 and 1: the pointer. 2: the text cursor | `TUI_SPR_*` in `tui_event.asm` |
 
+The modules keep their buffers in a 64tass section called `bss`, so the program must have a
+`.dsection bss` somewhere. At the end of the program is simplest: they're then in the program file,
+zero-filled. MSEdit puts the section in uninitialised RAM at `$C401`, inside a `.virtual`, and
+clears it at boot.
+
 Menus and dialogs nest, each taking one saved-screen level. `tui_push` and `tui_pop` do the same for
 your own overlays.
 

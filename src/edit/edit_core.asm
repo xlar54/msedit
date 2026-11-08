@@ -1574,11 +1574,17 @@ l_e_too_long:
 ;---------------------------------------------------------------------------------------
 ; find
 ;---------------------------------------------------------------------------------------
+        .section bss
 ed_find:        .fill 128               ; what to find
+        .send
+        .section bss
 ed_repl:        .fill 128               ; what to change it to
+        .send
 ed_find_case:   .byte 0                 ; 1 = match upper and lower case exactly
 ed_find_word:   .byte 0                 ; 1 = whole words only
+        .section bss
 l_f_up:         .fill 128               ; the text being compared
+        .send
 l_f_len:        .byte 0
 l_f_line:       .word 0
 l_f_col:        .byte 0

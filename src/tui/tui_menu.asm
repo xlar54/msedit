@@ -27,7 +27,9 @@ TUI_MENU_IDS    = 40
 l_mn_entry      = 6                     ; bytes per menu
 l_mn_item       = 7                     ; bytes per item
 
+        .section bss
 tui_menu_off:   .fill TUI_MENU_IDS
+        .send
 tui_menu_status: .word 0
 tui_mc_bar:     .byte $70
 tui_mc_hot:     .byte $7F

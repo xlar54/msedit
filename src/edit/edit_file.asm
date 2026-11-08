@@ -566,7 +566,9 @@ l_pr_old_dev:   .byte 0
 l_pr_li:        .word 0
 l_pr_i:         .byte 0
 l_pr_to:        .byte 0
+        .section bss
 dbg_pr_name:    .fill 20                ; (a test can print to a file: normally no name)
+        .send
 
 cmd_print:
         ; the selection, if there is one

@@ -30,6 +30,7 @@ CMD_UNDO        = 23
 CMD_REDO        = 24
 CMD_GOTO        = 25
 CMD_STATS       = 26
+CMD_PLUGIN      = 27                    ; to 34: the plugins
 
 ed_menus:
         .word l_u_mfile
@@ -48,6 +49,12 @@ ed_menus:
         .byte 24
         .word l_u_options_items
         .byte 22
+l_u_menu_plugins:                       ; (edit_plugins.asm puts Help here if there are none)
+        .word l_u_mplugins
+        .byte 34
+        .word pl_items
+        .byte 32
+l_u_menu_help:
         .word l_u_mhelp
         .byte 74
         .word l_u_help_items
@@ -59,6 +66,7 @@ l_u_medit:      .null "&Edit"
 l_u_msearch:    .null "&Search"
 l_u_moptions:   .null "&Options"
 l_u_mhelp:      .null "&Help"
+l_u_mplugins:   .null "&Plugins"
 
 ITEM    .macro text, short, desc, id
         .word \text, \short, \desc
@@ -180,8 +188,6 @@ l_u_d_about:    .null "Shows the version"
 ;---------------------------------------------------------------------------------------
 ; dialogs
 ;---------------------------------------------------------------------------------------
-l_u_ok:         .null "OK"
-l_u_cancel:     .null "Cancel"
 l_u_help:       .null "Help"
 
 ; welcome
@@ -286,7 +292,9 @@ l_u_fore:       .null "Foreground"
 l_u_back:       .null "Background"
 l_u_scrollbars: .null "Scroll Bars"
 l_u_tabstops:   .null "Tab Stops:"
+        .section bss
 l_u_tabtext:    .fill 4
+        .send
 l_u_sb_var:     .byte 1
 l_u_fg_state:   .word 16, 0, 7
 l_u_bg_state:   .word 8, 0, 1
@@ -376,6 +384,12 @@ ed_command:
         cmp #0
         bne +
         rts
++       sta l_u_cmd_id
+        cmp #CMD_PLUGIN
+        bcc +
+        sbc #CMD_PLUGIN
+        tax
+        jmp ed_plugin_run
 +       dec a
         asl
         tax
@@ -387,6 +401,7 @@ ed_command:
 +       rts
 l_u_cmd_go:
         jmp (l_u_cmds,x)
+l_u_cmd_id:     .byte 0
 l_u_cmds:
         .word cmd_new, cmd_open, cmd_save, cmd_saveas, cmd_print, cmd_exit
         .word cmd_cut, cmd_copy, cmd_paste, cmd_clear
@@ -649,8 +664,12 @@ l_u_t_goto_hex: .null "Go To Offset"
 l_u_g_line:     .null "Line number:"
 l_u_g_off:      .null "Offset (hex):"
 l_u_g_bad:      .null "That isn't a number"
+        .section bss
 l_u_g_buf:      .fill 7
+        .send
+        .section bss
 l_u_g_v:        .fill 3
+        .send
 l_u_g_base:     .byte 10
 
 cmd_goto:
@@ -1027,6 +1046,7 @@ cmd_about:
 ed_main:
         jsr buf_init
         jsr ed_new_doc
+        jsr ed_plugins_scan
         lda #<ed_menus
         ldx #>ed_menus
         jsr tui_menu_init
@@ -1477,10 +1497,18 @@ l_u_px_mv:
         jmp l_u_move
 
 l_u_vec:        .word 0
-l_u_prefix:     .byte 0
+        .section bss
+l_u_prefix:     .byte ?
+        .send
+        .section bss
 l_u_bm_lo:      .fill 4
+        .send
+        .section bss
 l_u_bm_hi:      .fill 4
+        .send
+        .section bss
 l_u_bm_col:     .fill 4
+        .send
 
 ;---------------------------------------------------------------------------------------
 ; mouse

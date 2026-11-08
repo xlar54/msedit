@@ -103,7 +103,9 @@ tui_cursor_big: .byte 0
 tui_cursor_ink: .byte TUI_WHITE
 tui_dbg_pos:    .byte 0
 tui_dbg_len:    .byte 0
+        .section bss
 tui_dbg_q:      .fill 256
+        .send
 
 TUI_HIDE_SLOP   = 3                     ; mouse counts that don't bring back a hidden pointer
 

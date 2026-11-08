@@ -25,6 +25,11 @@ REM if errorlevel 1 exit /b 1
 
 .\64tass.exe --cbm-prg -C -I src src\main.asm -l target\%PROJECT%.lbl -L target\%PROJECT%.lst -o target\%PROJECT%
 if errorlevel 1 exit /b 1
+REM Plugins: each src\plugins\NAME.asm is NAME.MSP on the disk (src\plugin\msedit_api.inc)
+for %%f in (src\plugins\*.asm) do (
+    .\64tass.exe --cbm-prg -C -I src %%f -o target\%%~nf.msp >nul
+    if errorlevel 1 (echo failed building %%f & exit /b 1)
+)
 REM The help text is a file of its own, loaded into bank 1 at boot
 .\64tass.exe --nostart -C -I src src\edit\edit_help.asm -o target\%DISKNAME%.hlp
 if errorlevel 1 exit /b 1
@@ -38,6 +43,10 @@ if errorlevel 1 (cd .. & exit /b 1)
 if errorlevel 1 (cd .. & exit /b 1)
 ..\c1541.exe -attach %PROJECT%.d81 -write %DISKNAME%.hlp %DISKNAME%.hlp >nul
 if errorlevel 1 (cd .. & exit /b 1)
+for %%f in (*.msp) do (
+    ..\c1541.exe -attach %PROJECT%.d81 -write %%f %%f >nul
+    if errorlevel 1 (echo failed writing %%f & cd .. & exit /b 1)
+)
 REM A document to try the editor on
 ..\c1541.exe -attach %PROJECT%.d81 -write ..\src\assets\mega65.seq mega65.txt,s >nul
 if errorlevel 1 (cd .. & exit /b 1)
