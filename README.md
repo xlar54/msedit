@@ -136,13 +136,14 @@ Plugins
 
 Plugins add commands to a **Plugins** menu, between Options and Help. MSEdit is complete without
 them: if there are no `*.MSP` files on drive 8, the menu isn't there. `src/plugin/README.md` says how
-to write one. Up to twelve commands are listed, from all of them. The disk comes with six:
+to write one. Up to twelve commands are listed, from all of them. The disk comes with seven:
 
 | Plugin | Commands |
 |---|---|
 | `ASM.MSP` | **Assemble** assembles the document, 64tass source for the 45GS02, into a `PRG`. |
 | `DISASM.MSP` | **Disassemble Program** lists a `PRG` as 45GS02 source in a new document. It assembles back, with `ASM.MSP` or 64tass, to the same bytes. |
 | `CALC.MSP` | **Calculator** works out an expression and shows it in decimal and hex, to insert at the cursor. **Evaluate Selection** replaces the selected expression with its value. |
+| `COMPARE.MSP` | **Compare with File** lists the lines where the document and a file differ, and goes to one. |
 | `REFLOW.MSP` | **Reflow Paragraphs** fills paragraphs again to a width (word wrap): the one at the cursor, the selected lines or all of them. |
 | `BASIC.MSP` | **Open BASIC Program** lists a tokenized BASIC 65 `PRG` as a new text document. **Save as BASIC Program** tokenizes the document into a `PRG` at `$2001`. |
 | `DATETIME.MSP` | **Insert Date and Time** types the date and time at the cursor, from the real-time clock. |
@@ -177,6 +178,12 @@ left as `.byte` (the assembler would choose the short one).
 The calculator takes the assembler's expressions: 32-bit and signed, 64tass's operators, and numbers
 as `123`, `$7B`, `%1111011` or `'c'`. Evaluate Selection writes the value in hex if the expression
 starts with `$`, and in decimal otherwise.
+
+Compare with File works as MS-DOS's `FC` does: through both a line at a time, and where they
+differ, on to the nearest place within 120 lines of each where two lines in a row match again. The
+list shows `- 12  text` for line 12 of the file, missing from the document, and `+ 14  text` for line
+14 of the document, not in the file. The file is read as the editor would open it in the document's
+format, so a document compared with its own file shows nothing. Files go up to 8192 lines and 64 KB.
 
 Reflow takes a paragraph to be the lines between blank ones. The first line keeps its indent, and
 the rest take the second line's, so lists and hanging indents stay as they are. Spaces between words

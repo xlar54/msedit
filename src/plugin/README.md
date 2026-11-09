@@ -16,6 +16,7 @@ The files
 | `src/plugins/asm.asm` | The biggest: a 64tass-compatible assembler. `asm_ops.inc` is its instruction table, made from 64tass itself |
 | `src/plugins/disasm.asm` | The disassembler, from the same table |
 | `src/plugins/calc.asm` | The calculator: the assembler's expressions (`expr.inc`), and a dialog |
+| `src/plugins/compare.asm` | Compare with File: a dialog with a list, filled from attic RAM by its provider |
 | `src/plugins/reflow.asm` | Word wrap: reading, deleting and inserting lines, and a dialog |
 | `src/plugins/expr.inc` | 64tass expressions, for any plugin: what it needs from the plugin is at its top |
 | `src/tui/tui_dialog.inc` | The dialog table format, for `API_DIALOG`: include it to make a dialog |

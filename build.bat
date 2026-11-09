@@ -2,8 +2,8 @@
 setlocal
 REM MEGA65 build: (optional) build assets, assemble with 64tass, write the D81 with c1541.
 REM Rename PROJECT for a new project. The game must be the first file on the disk
-REM (Xemu -autoload RUNs the first file) and is also written as AUTOBOOT.C65, which a real
-REM MEGA65 starts from the mounted disk.
+REM (Xemu -autoload RUNs the first file). AUTOBOOT.C65, which a real MEGA65 starts from the
+REM mounted disk, is a one-line BASIC program that RUNs it (src\autoboot.asm).
 set PROJECT=MSEdit
 REM The name on the disk: lower case here is what shows as upper case on the MEGA65
 set DISKNAME=msedit
@@ -33,13 +33,15 @@ for %%f in (src\plugins\*.asm) do (
 REM The help text is a file of its own, loaded into bank 1 at boot
 .\64tass.exe --nostart -C -I src src\edit\edit_help.asm -o target\%DISKNAME%.hlp
 if errorlevel 1 exit /b 1
+.\64tass.exe --cbm-prg -C src\autoboot.asm -o target\autoboot.prg >nul
+if errorlevel 1 exit /b 1
 
 cd target
 ..\c1541.exe -format "%DISKNAME%,01" d81 %PROJECT%.d81 >nul
 if errorlevel 1 (cd .. & exit /b 1)
 ..\c1541.exe -attach %PROJECT%.d81 -write %PROJECT% %DISKNAME% >nul
 if errorlevel 1 (cd .. & exit /b 1)
-..\c1541.exe -attach %PROJECT%.d81 -write %PROJECT% autoboot.c65 >nul
+..\c1541.exe -attach %PROJECT%.d81 -write autoboot.prg autoboot.c65 >nul
 if errorlevel 1 (cd .. & exit /b 1)
 ..\c1541.exe -attach %PROJECT%.d81 -write %DISKNAME%.hlp %DISKNAME%.hlp >nul
 if errorlevel 1 (cd .. & exit /b 1)
