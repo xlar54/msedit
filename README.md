@@ -136,11 +136,14 @@ Plugins
 
 Plugins add commands to a **Plugins** menu, between Options and Help. MSEdit is complete without
 them: if there are no `*.MSP` files on drive 8, the menu isn't there. `src/plugin/README.md` says how
-to write one. The disk comes with three:
+to write one. Up to twelve commands are listed, from all of them. The disk comes with six:
 
 | Plugin | Commands |
 |---|---|
 | `ASM.MSP` | **Assemble** assembles the document, 64tass source for the 45GS02, into a `PRG`. |
+| `DISASM.MSP` | **Disassemble Program** lists a `PRG` as 45GS02 source in a new document. It assembles back, with `ASM.MSP` or 64tass, to the same bytes. |
+| `CALC.MSP` | **Calculator** works out an expression and shows it in decimal and hex, to insert at the cursor. **Evaluate Selection** replaces the selected expression with its value. |
+| `REFLOW.MSP` | **Reflow Paragraphs** fills paragraphs again to a width (word wrap): the one at the cursor, the selected lines or all of them. |
 | `BASIC.MSP` | **Open BASIC Program** lists a tokenized BASIC 65 `PRG` as a new text document. **Save as BASIC Program** tokenizes the document into a `PRG` at `$2001`. |
 | `DATETIME.MSP` | **Insert Date and Time** types the date and time at the cursor, from the real-time clock. |
 
@@ -164,6 +167,20 @@ Not yet: `.include`, `.binary`, `.proc`/`.block` scopes, `.section`, `.for`, and
 Mnemonics are also taken in capitals (64tass with `-C` takes them only in lower case). An error is
 shown with its line number and the cursor goes to it. If all is well, it says where the program is and
 how big, and offers to save it, under the document's name without its extension.
+
+The disassembler lists a BASIC line at `$0801` or `$2001` (the `SYS` line) as `.byte` lines, then
+goes through the rest an instruction at a time, with `.byte` for anything that isn't one. Jump, branch
+and data addresses inside the program get labels (`L2010`). To come back as the same bytes, an
+absolute operand under `$100` is written with `@w`, and a long branch that a short one would reach is
+left as `.byte` (the assembler would choose the short one).
+
+The calculator takes the assembler's expressions: 32-bit and signed, 64tass's operators, and numbers
+as `123`, `$7B`, `%1111011` or `'c'`. Evaluate Selection writes the value in hex if the expression
+starts with `$`, and in decimal otherwise.
+
+Reflow takes a paragraph to be the lines between blank ones. The first line keeps its indent, and
+the rest take the second line's, so lists and hanging indents stay as they are. Spaces between words
+become one, and a word longer than the width gets a line of its own.
 
 The BASIC plugin reads the keyword tables from the machine's own ROM, so it matches the BASIC it
 runs. A listed program saves back byte for byte: control codes in strings stay as their bytes (shown

@@ -4,7 +4,7 @@
 ; A plugin is a PRG file named NAME.MSP on drive 8, assembled with --cbm-prg to load at
 ; PLUGIN_BASE ($8000), up to PLUGIN_END ($BFFF). It starts with a header giving one or more
 ; commands. MSEdit finds plugins at boot and lists their commands on a Plugins menu, which
-; isn't there if there are none. Eight commands in all, from every plugin, fit on it.
+; isn't there if there are none. Twelve commands in all, from every plugin, fit on it.
 ;
 ; Choosing a command: MSEdit puts the code that was at PLUGIN_BASE aside, loads the plugin
 ; there, calls the command's entry with JSR, and when it returns with RTS puts everything back
@@ -67,7 +67,8 @@ API_NEWLINE     = API_TABLE + 21        ; RETURN at the cursor
 API_SELECTION   = API_TABLE + 24        ; carry clear if there's a selection: PV_SEL is then its
                                         ;   start line (word), column, end line (word), column
 ; the screen
-API_DIALOG      = API_TABLE + 27        ; A/X = a dialog table: tui_dialog (src/tui/tui_dialog.asm)
+API_DIALOG      = API_TABLE + 27        ; A/X = a dialog table, made with tui/tui_dialog.inc: A = the
+                                        ;   button pressed (0 = cancelled). See tui/tui_dialog.asm
 API_MSGBOX      = API_TABLE + 30        ; A/X = text, Y = 0 OK, 1 Yes/No/Cancel, 2 OK/Cancel:
                                         ;   A = 1 OK or Yes, 2 No, 0 Cancel
 API_FILE_DIALOG = API_TABLE + 33        ; A = 0 Open, 1 Save: A = 1 and the name in PV_FILE_NAME

@@ -14,6 +14,11 @@ The files
 | `src/plugins/datetime.asm` | A small example: types the date and time at the cursor |
 | `src/plugins/basic.asm` | A bigger one, with two commands: BASIC 65 programs to text and back |
 | `src/plugins/asm.asm` | The biggest: a 64tass-compatible assembler. `asm_ops.inc` is its instruction table, made from 64tass itself |
+| `src/plugins/disasm.asm` | The disassembler, from the same table |
+| `src/plugins/calc.asm` | The calculator: the assembler's expressions (`expr.inc`), and a dialog |
+| `src/plugins/reflow.asm` | Word wrap: reading, deleting and inserting lines, and a dialog |
+| `src/plugins/expr.inc` | 64tass expressions, for any plugin: what it needs from the plugin is at its top |
+| `src/tui/tui_dialog.inc` | The dialog table format, for `API_DIALOG`: include it to make a dialog |
 
 The shape of one
 ----------------
@@ -55,6 +60,6 @@ How MSEdit finds and runs them
 ------------------------------
 
 At boot it lists drive 8's `*.MSP` files and reads each header: the load address must be `$8000`,
-followed by `"MSP"`, the version, how many commands (1-8), a `JMP` for each, then each one's menu text
-and description. Up to eight commands are listed, from all the plugins together. Choosing one copies the editor's code at `$7xxx-$BFFF` (the plugin window, see `src/main.asm`) to
+followed by `"MSP"`, the version, how many commands (1-12), a `JMP` for each, then each one's menu text
+and description. Up to twelve commands are listed, from all the plugins together. Choosing one copies the editor's code at `$7xxx-$BFFF` (the plugin window, see `src/main.asm`) to
 bank 1, loads the plugin, calls its `JMP`, then copies the editor back and redraws.

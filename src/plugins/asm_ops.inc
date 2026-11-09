@@ -117,114 +117,114 @@ op_start:
         .word op_forms + 24    ; and
         .word op_forms + 44    ; anq
         .word op_forms + 48    ; asl
-        .word op_forms + 60    ; asr
-        .word op_forms + 68    ; asw
-        .word op_forms + 70    ; bbr
-        .word op_forms + 72    ; bbs
-        .word op_forms + 74    ; bcc
-        .word op_forms + 78    ; bcs
-        .word op_forms + 82    ; beq
-        .word op_forms + 86    ; bit
-        .word op_forms + 96    ; bmi
-        .word op_forms + 100    ; bne
-        .word op_forms + 104    ; bpl
-        .word op_forms + 108    ; bra
-        .word op_forms + 112    ; brk
-        .word op_forms + 116    ; bsr
-        .word op_forms + 118    ; btq
-        .word op_forms + 122    ; bvc
-        .word op_forms + 126    ; bvs
-        .word op_forms + 130    ; clc
-        .word op_forms + 132    ; cld
-        .word op_forms + 134    ; cle
-        .word op_forms + 136    ; cli
-        .word op_forms + 138    ; clv
-        .word op_forms + 140    ; cmp
-        .word op_forms + 160    ; cpq
-        .word op_forms + 164    ; cpx
-        .word op_forms + 170    ; cpy
-        .word op_forms + 176    ; cpz
-        .word op_forms + 182    ; dec
-        .word op_forms + 192    ; deq
-        .word op_forms + 194    ; dew
-        .word op_forms + 196    ; dex
-        .word op_forms + 198    ; dey
-        .word op_forms + 200    ; dez
-        .word op_forms + 202    ; eom
-        .word op_forms + 204    ; eoq
-        .word op_forms + 208    ; eor
-        .word op_forms + 228    ; inc
-        .word op_forms + 238    ; inq
-        .word op_forms + 240    ; inw
-        .word op_forms + 242    ; inx
-        .word op_forms + 244    ; iny
-        .word op_forms + 246    ; inz
-        .word op_forms + 248    ; jmp
-        .word op_forms + 254    ; jsr
-        .word op_forms + 260    ; lda
-        .word op_forms + 282    ; ldq
-        .word op_forms + 290    ; ldx
-        .word op_forms + 300    ; ldy
-        .word op_forms + 310    ; ldz
-        .word op_forms + 316    ; lsr
-        .word op_forms + 328    ; map
-        .word op_forms + 330    ; neg
-        .word op_forms + 332    ; nop
-        .word op_forms + 334    ; ora
-        .word op_forms + 354    ; orq
-        .word op_forms + 358    ; pha
-        .word op_forms + 360    ; php
-        .word op_forms + 362    ; phw
-        .word op_forms + 366    ; phx
-        .word op_forms + 368    ; phy
-        .word op_forms + 370    ; phz
-        .word op_forms + 372    ; pla
-        .word op_forms + 374    ; plp
-        .word op_forms + 376    ; plx
-        .word op_forms + 378    ; ply
-        .word op_forms + 380    ; plz
-        .word op_forms + 382    ; rmb
-        .word op_forms + 384    ; rol
-        .word op_forms + 396    ; ror
-        .word op_forms + 408    ; row
-        .word op_forms + 410    ; rti
-        .word op_forms + 412    ; rtn
-        .word op_forms + 414    ; rts
-        .word op_forms + 418    ; sbc
-        .word op_forms + 438    ; sbq
-        .word op_forms + 442    ; sec
-        .word op_forms + 444    ; sed
-        .word op_forms + 446    ; see
-        .word op_forms + 448    ; sei
-        .word op_forms + 450    ; smb
-        .word op_forms + 452    ; sta
-        .word op_forms + 472    ; stq
-        .word op_forms + 476    ; stx
-        .word op_forms + 484    ; sty
-        .word op_forms + 492    ; stz
-        .word op_forms + 500    ; tab
-        .word op_forms + 502    ; tax
-        .word op_forms + 504    ; tay
-        .word op_forms + 506    ; taz
-        .word op_forms + 508    ; tba
-        .word op_forms + 510    ; trb
-        .word op_forms + 514    ; tsb
-        .word op_forms + 518    ; tsx
-        .word op_forms + 520    ; tsy
-        .word op_forms + 522    ; txa
-        .word op_forms + 524    ; txs
-        .word op_forms + 526    ; tya
-        .word op_forms + 528    ; tys
-        .word op_forms + 532    ; tza
+        .word op_forms + 62    ; asr
+        .word op_forms + 72    ; asw
+        .word op_forms + 74    ; bbr
+        .word op_forms + 76    ; bbs
+        .word op_forms + 78    ; bcc
+        .word op_forms + 82    ; bcs
+        .word op_forms + 86    ; beq
+        .word op_forms + 90    ; bit
+        .word op_forms + 100    ; bmi
+        .word op_forms + 104    ; bne
+        .word op_forms + 108    ; bpl
+        .word op_forms + 112    ; bra
+        .word op_forms + 116    ; brk
+        .word op_forms + 120    ; bsr
+        .word op_forms + 122    ; btq
+        .word op_forms + 126    ; bvc
+        .word op_forms + 130    ; bvs
+        .word op_forms + 134    ; clc
+        .word op_forms + 136    ; cld
+        .word op_forms + 138    ; cle
+        .word op_forms + 140    ; cli
+        .word op_forms + 142    ; clv
+        .word op_forms + 144    ; cmp
+        .word op_forms + 164    ; cpq
+        .word op_forms + 168    ; cpx
+        .word op_forms + 174    ; cpy
+        .word op_forms + 180    ; cpz
+        .word op_forms + 186    ; dec
+        .word op_forms + 198    ; deq
+        .word op_forms + 200    ; dew
+        .word op_forms + 202    ; dex
+        .word op_forms + 204    ; dey
+        .word op_forms + 206    ; dez
+        .word op_forms + 208    ; eom
+        .word op_forms + 210    ; eoq
+        .word op_forms + 214    ; eor
+        .word op_forms + 234    ; inc
+        .word op_forms + 246    ; inq
+        .word op_forms + 248    ; inw
+        .word op_forms + 250    ; inx
+        .word op_forms + 252    ; iny
+        .word op_forms + 254    ; inz
+        .word op_forms + 256    ; jmp
+        .word op_forms + 262    ; jsr
+        .word op_forms + 268    ; lda
+        .word op_forms + 290    ; ldq
+        .word op_forms + 298    ; ldx
+        .word op_forms + 310    ; ldy
+        .word op_forms + 322    ; ldz
+        .word op_forms + 330    ; lsr
+        .word op_forms + 344    ; map
+        .word op_forms + 346    ; neg
+        .word op_forms + 350    ; nop
+        .word op_forms + 352    ; ora
+        .word op_forms + 372    ; orq
+        .word op_forms + 376    ; pha
+        .word op_forms + 378    ; php
+        .word op_forms + 380    ; phw
+        .word op_forms + 384    ; phx
+        .word op_forms + 386    ; phy
+        .word op_forms + 388    ; phz
+        .word op_forms + 390    ; pla
+        .word op_forms + 392    ; plp
+        .word op_forms + 394    ; plx
+        .word op_forms + 396    ; ply
+        .word op_forms + 398    ; plz
+        .word op_forms + 400    ; rmb
+        .word op_forms + 402    ; rol
+        .word op_forms + 416    ; ror
+        .word op_forms + 430    ; row
+        .word op_forms + 432    ; rti
+        .word op_forms + 434    ; rtn
+        .word op_forms + 436    ; rts
+        .word op_forms + 440    ; sbc
+        .word op_forms + 460    ; sbq
+        .word op_forms + 464    ; sec
+        .word op_forms + 466    ; sed
+        .word op_forms + 468    ; see
+        .word op_forms + 470    ; sei
+        .word op_forms + 472    ; smb
+        .word op_forms + 474    ; sta
+        .word op_forms + 494    ; stq
+        .word op_forms + 498    ; stx
+        .word op_forms + 506    ; sty
+        .word op_forms + 514    ; stz
+        .word op_forms + 522    ; tab
+        .word op_forms + 524    ; tax
+        .word op_forms + 526    ; tay
+        .word op_forms + 528    ; taz
+        .word op_forms + 530    ; tba
+        .word op_forms + 532    ; trb
+        .word op_forms + 536    ; tsb
+        .word op_forms + 540    ; tsx
+        .word op_forms + 542    ; tsy
+        .word op_forms + 544    ; txa
+        .word op_forms + 546    ; txs
+        .word op_forms + 548    ; tya
+        .word op_forms + 550    ; tys
+        .word op_forms + 554    ; tza
 op_nforms:
-        .byte 10, 2, 10, 2, 6, 4, 1, 1, 1, 2, 2, 2, 5, 2, 2, 2, 2, 2, 1, 2, 2, 2, 1, 1, 1, 1, 1, 10, 2, 3, 3, 3, 5, 1, 1, 1, 1, 1, 1, 2, 10, 5, 1, 1, 1, 1, 1, 3, 3, 11, 4, 5, 5, 3, 6, 1, 1, 1, 10, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 6, 6, 1, 1, 1, 2, 10, 2, 1, 1, 1, 1, 1, 10, 2, 4, 4, 4, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 2, 1
+        .byte 10, 2, 10, 2, 7, 5, 1, 1, 1, 2, 2, 2, 5, 2, 2, 2, 2, 2, 1, 2, 2, 2, 1, 1, 1, 1, 1, 10, 2, 3, 3, 3, 6, 1, 1, 1, 1, 1, 1, 2, 10, 6, 1, 1, 1, 1, 1, 3, 3, 11, 4, 6, 6, 4, 7, 1, 2, 1, 10, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 7, 7, 1, 1, 1, 2, 10, 2, 1, 1, 1, 1, 1, 10, 2, 4, 4, 4, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 2, 1
 op_forms:
         .byte 1, $69, 3, $65, 4, $75, 6, $6d, 7, $7d, 8, $79, 10, $61, 11, $71, 12, $72, 47, $72    ; adc
         .byte 67, $65, 70, $6d    ; adq
         .byte 1, $29, 3, $25, 4, $35, 6, $2d, 7, $3d, 8, $39, 10, $21, 11, $31, 12, $32, 47, $32    ; and
         .byte 67, $25, 70, $2d    ; anq
-        .byte 0, $0a, 3, $06, 4, $16, 6, $0e, 7, $1e, 83, $0a    ; asl
-        .byte 0, $43, 3, $44, 4, $54, 83, $43    ; asr
+        .byte 0, $0a, 3, $06, 4, $16, 6, $0e, 7, $1e, 83, $0a, 20, $0a    ; asl
+        .byte 0, $43, 3, $44, 4, $54, 83, $43, 20, $43    ; asr
         .byte 6, $cb    ; asw
         .byte 18, $0f    ; bbr
         .byte 18, $8f    ; bbs
@@ -251,7 +251,7 @@ op_forms:
         .byte 1, $e0, 3, $e4, 6, $ec    ; cpx
         .byte 1, $c0, 3, $c4, 6, $cc    ; cpy
         .byte 1, $c2, 3, $d4, 6, $dc    ; cpz
-        .byte 3, $c6, 4, $d6, 6, $ce, 7, $de, 83, $3a    ; dec
+        .byte 3, $c6, 4, $d6, 6, $ce, 7, $de, 83, $3a, 20, $3a    ; dec
         .byte 64, $3a    ; deq
         .byte 3, $c3    ; dew
         .byte 0, $ca    ; dex
@@ -260,7 +260,7 @@ op_forms:
         .byte 0, $ea    ; eom
         .byte 67, $45, 70, $4d    ; eoq
         .byte 1, $49, 3, $45, 4, $55, 6, $4d, 7, $5d, 8, $59, 10, $41, 11, $51, 12, $52, 47, $52    ; eor
-        .byte 3, $e6, 4, $f6, 6, $ee, 7, $fe, 83, $1a    ; inc
+        .byte 3, $e6, 4, $f6, 6, $ee, 7, $fe, 83, $1a, 20, $1a    ; inc
         .byte 64, $1a    ; inq
         .byte 3, $e3    ; inw
         .byte 0, $e8    ; inx
@@ -270,12 +270,12 @@ op_forms:
         .byte 6, $20, 9, $22, 14, $23    ; jsr
         .byte 1, $a9, 3, $a5, 4, $b5, 6, $ad, 7, $bd, 8, $b9, 10, $a1, 11, $b1, 12, $b2, 13, $e2, 47, $b2    ; lda
         .byte 67, $a5, 70, $ad, 76, $b2, 111, $b2    ; ldq
-        .byte 1, $a2, 3, $a6, 5, $b6, 6, $ae, 8, $be    ; ldx
-        .byte 1, $a0, 3, $a4, 4, $b4, 6, $ac, 7, $bc    ; ldy
-        .byte 1, $a3, 6, $ab, 7, $bb    ; ldz
-        .byte 0, $4a, 3, $46, 4, $56, 6, $4e, 7, $5e, 83, $4a    ; lsr
+        .byte 1, $a2, 3, $a6, 5, $b6, 6, $ae, 8, $be, 20, $aa    ; ldx
+        .byte 1, $a0, 3, $a4, 4, $b4, 6, $ac, 7, $bc, 20, $a8    ; ldy
+        .byte 1, $a3, 6, $ab, 7, $bb, 20, $4b    ; ldz
+        .byte 0, $4a, 3, $46, 4, $56, 6, $4e, 7, $5e, 83, $4a, 20, $4a    ; lsr
         .byte 0, $5c    ; map
-        .byte 0, $42    ; neg
+        .byte 0, $42, 20, $42    ; neg
         .byte 0, $ea    ; nop
         .byte 1, $09, 3, $05, 4, $15, 6, $0d, 7, $1d, 8, $19, 10, $01, 11, $11, 12, $12, 47, $12    ; ora
         .byte 67, $05, 70, $0d    ; orq
@@ -291,8 +291,8 @@ op_forms:
         .byte 0, $7a    ; ply
         .byte 0, $fb    ; plz
         .byte 3, $07    ; rmb
-        .byte 0, $2a, 3, $26, 4, $36, 6, $2e, 7, $3e, 83, $2a    ; rol
-        .byte 0, $6a, 3, $66, 4, $76, 6, $6e, 7, $7e, 83, $6a    ; ror
+        .byte 0, $2a, 3, $26, 4, $36, 6, $2e, 7, $3e, 83, $2a, 20, $2a    ; rol
+        .byte 0, $6a, 3, $66, 4, $76, 6, $6e, 7, $7e, 83, $6a, 20, $6a    ; ror
         .byte 6, $eb    ; row
         .byte 0, $40    ; rti
         .byte 1, $62    ; rtn

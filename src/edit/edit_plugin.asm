@@ -8,7 +8,7 @@
 ;   pl_count, pl_menus, pl_descs, pl_cfile, pl_ck   their commands: each one's file and number
 ;=======================================================================================
 
-PL_MAX          = 8
+PL_MAX          = 12
 PL_NAME_LEN     = 17                    ; a file name and its 0
 PL_MENU_LEN     = 25
 PL_DESC_LEN     = 49

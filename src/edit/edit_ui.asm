@@ -30,7 +30,7 @@ CMD_UNDO        = 23
 CMD_REDO        = 24
 CMD_GOTO        = 25
 CMD_STATS       = 26
-CMD_PLUGIN      = 27                    ; to 34: the plugins
+CMD_PLUGIN      = 27                    ; to 38: the plugins (PL_MAX)
 
 ed_menus:
         .word l_u_mfile
