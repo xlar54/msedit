@@ -101,13 +101,13 @@ Memory:
 | What | Where |
 |---|---|
 | Program: resident part | `$2001`-about `$7C00`, with the plugin interface at `$2015` |
-| Program: plugin window | About `$7C00`-`$BFFF`. Saved to bank 1 at `$16000` while a plugin runs at `$8000` |
+| Program: plugin window | About `$7C00`-`$BFFF`. Saved to bank 1 at `$1A000` while a plugin runs at `$8000` |
 | Line buffers, then other buffers (cleared at boot) | `$C000`-about `$CA50`, not in the program file |
 | kstream trampoline, BASIC's saved state, disk buffer | `$1600`-`$1EFF` |
 | Screen RAM | `$12000` |
 | File list and path | `$13000`-`$13DEF` |
-| Help text, loaded at boot | `$14000`-about `$15700` |
-| Font image, while starting up | `$16000`-`$167FF` |
+| Help text, loaded at boot | `$14000`-about `$17100` (up to `$19FFF`) |
+| Font image, while starting up | `$1A000`-`$1A7FF` (the plugin window's place later) |
 | Colour RAM | `$FF80800` |
 | Glyphs | `$40000`-`$5FFFF` |
 | Text slots | Attic `$8000000`-`$877FFFF` |

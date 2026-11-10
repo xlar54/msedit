@@ -12,7 +12,8 @@ PL_MAX          = 12
 PL_NAME_LEN     = 17                    ; a file name and its 0
 PL_MENU_LEN     = 25
 PL_DESC_LEN     = 49
-PL_SAVE         = $16000                ; where the window goes meanwhile: bank 1
+PL_SAVE         = $1A000                ; where the window goes meanwhile: bank 1 (with the font
+                                        ;   image, which is only there while starting up)
 PL_WINDOW_LEN   = $C000 - plugin_window
 
         .cerror plugin_window > PLUGIN_BASE, "the resident code reaches into the plugins' space"

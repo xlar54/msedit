@@ -15,4 +15,11 @@ HT_FIND         = 6
 HT_MOUSE        = 7
 HT_FILES        = 8
 HT_PETSCII      = 9
+HT_PLUGINS      = 10
+HT_ASM          = 11
+HT_DISASM       = 12
+HT_BASIC        = 13
+HT_CALC         = 14
+HT_REFLOW       = 15
+HT_COMPARE      = 16
 

@@ -21,7 +21,7 @@
 
         .weak
 TUI_ROM_FONT    = $29000                ; set 0, and set 1 at + $800
-TUI_FONT_IMAGE  = $16000                ; 2 KB of bank 1, needed only while tui_init runs
+TUI_FONT_IMAGE  = $1A000                ; 2 KB of bank 1, needed only while tui_init runs
         .endweak
 
 l_tp_gfx0       = 128

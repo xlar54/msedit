@@ -20,6 +20,13 @@ ed_help_topics:
         .word l_h_t7, l_h_mouse
         .word l_h_t8, l_h_files
         .word l_h_t9, l_h_petscii
+        .word l_h_t10, l_h_plugins
+        .word l_h_t11, l_h_asm
+        .word l_h_t12, l_h_disasm
+        .word l_h_t13, l_h_basic
+        .word l_h_t14, l_h_calc
+        .word l_h_t15, l_h_reflow
+        .word l_h_t16, l_h_compare
 
 l_h_t0: .null "Quick Guide"
 l_h_t1: .null "Getting Started"
@@ -31,6 +38,13 @@ l_h_t6: .null "Find and Change"
 l_h_t7: .null "The Mouse"
 l_h_t8: .null "Files"
 l_h_t9: .null "ASCII and PETSCII"
+l_h_t10: .null "Plugins"
+l_h_t11: .null "The Assembler"
+l_h_t12: .null "The Disassembler"
+l_h_t13: .null "BASIC Programs"
+l_h_t14: .null "The Calculator"
+l_h_t15: .null "Reflow Paragraphs"
+l_h_t16: .null "Compare with File"
 
 NL      = 13
 NAV     .macro
@@ -56,6 +70,9 @@ l_h_guide:
         .text "     "
         #HLINK HT_KEYS, "Keyboard"
         .text "          The keys for moving and editing", NL
+        .text "     "
+        #HLINK HT_PLUGINS, "Plugins"
+        .text "           The extra commands on the Plugins menu", NL
         .byte 0
 
 l_h_start:
@@ -78,7 +95,10 @@ l_h_start:
         .text "   Searching and replacing", NL
         .text "     "
         #HLINK HT_PETSCII, "ASCII and PETSCII"
-        .text " Which kind of text a file holds", NL, NL
+        .text " Which kind of text a file holds", NL
+        .text "     "
+        #HLINK HT_PLUGINS, "Plugins"
+        .text "           Assembler, BASIC, calculator and more", NL, NL
         .text " Dialogs: TAB moves between the fields, SPACE sets a check box, RETURN", NL
         .text " presses the bright button and ESC cancels.", NL
         .byte 0
@@ -224,4 +244,131 @@ l_h_files:
         .text " The Display settings are kept in MSEDIT.CFG on drive 8.", NL
         .byte 0
 
-        .cerror * > $6000, "help text would reach the font image in bank 1"
+; the plugins: a page for each, from this one
+l_h_plugins:
+        #NAV
+        .text " Plugins are extra commands, in files named NAME.MSP on drive 8. MSEdit", NL
+        .text " finds them when it starts and lists them on the Plugins menu, which isn't", NL
+        .text " there if there are none. A plugin's changes are one step for Undo.", NL, NL
+        .text "     "
+        #HLINK HT_ASM, "The Assembler"
+        .text "       Assemble: 64tass source -> a program", NL
+        .text "     "
+        #HLINK HT_DISASM, "The Disassembler"
+        .text "    Disassemble Program: a program -> source", NL
+        .text "     "
+        #HLINK HT_BASIC, "BASIC Programs"
+        .text "      Open and save BASIC 65 programs as text", NL
+        .text "     "
+        #HLINK HT_CALC, "The Calculator"
+        .text "      Calculator and Evaluate Selection", NL
+        .text "     "
+        #HLINK HT_REFLOW, "Reflow Paragraphs"
+        .text "   Word wrap to a width", NL
+        .text "     "
+        #HLINK HT_COMPARE, "Compare with File"
+        .text "   The lines that differ from a file", NL, NL
+        .text " Insert Date and Time (DATETIME.MSP) types the date and time at the cursor,", NL
+        .text " from the MEGA65's clock, as 2026-11-08 14:30.", NL, NL
+        .text " Up to 12 commands are listed. src/plugin/README.md in MSEdit's source says", NL
+        .text " how to write a plugin.", NL
+        .byte 0
+
+PNAV    .macro
+        #HLINK HT_PLUGINS, "Plugins"
+        .text "  "
+        #HLINK HLINK_BACK, "Back"
+        .byte NL, NL
+        .endmacro
+
+l_h_asm:
+        #PNAV
+        .text " Assemble (ASM.MSP) assembles this document, written for 64tass and the", NL
+        .text " 45GS02, into a program file (PRG). It makes the same bytes as", NL
+        .text " 64tass --cbm-prg -C, and takes as many passes as the program needs.", NL, NL
+        .text " If there's an error it says which line, and the cursor goes there. If", NL
+        .text " not, it says where the program is and how big, and offers to save it,", NL
+        .text " under the document's name without its extension.", NL, NL
+        .text " It takes:", NL
+        .text "   - every 6502, 65C02, 65CE02 and 45GS02 instruction: [zp],z, ldq,", NL
+        .text "     asl q, rmb 3,zp, bbr 3,zp,label. Long branches when they're needed.", NL
+        .text "   - labels (capitals count), _local labels, + and - labels, x = 5,", NL
+        .text "     x := 5, * = $2001, @b and @w to choose zero page or absolute", NL
+        .text "   - numbers: 123 $7B %1111011 'c'. Operators as in C, < and > for", NL
+        .text "     the low and high byte. 32-bit, and / rounds down as 64tass's does.", NL
+        .text "   - .byte .char .text .null .word .addr .rta .long .dword (? for a", NL
+        .text "     gap) .fill .align .enc ""screen"" .if .elsif .else .endif .macro", NL
+        .text "     .segment (\1 or \name) .rept .virtual .logical .comment .cerror", NL
+        .text "     .error .cpu .end", NL, NL
+        .text " Not yet: .include, .binary, .proc and .block, .section, .for.", NL
+        .text " Instructions may also be in capitals, which 64tass -C doesn't take.", NL
+        .byte 0
+
+l_h_disasm:
+        #PNAV
+        .text " Disassemble Program (DISASM.MSP) lists a program file (PRG) as 45GS02", NL
+        .text " source, in a new document. Assembled again, with Assemble or 64tass,", NL
+        .text " it makes the same bytes.", NL, NL
+        .text " A BASIC line at $0801 or $2001 (the SYS line) comes out as .byte lines.", NL
+        .text " Then each instruction is a line, and anything that isn't one a .byte.", NL
+        .text " Addresses in the program that are jumped or branched to, or read and", NL
+        .text " written, get labels such as L2010.", NL, NL
+        .text " To come back as the same bytes, an absolute address under $100 gets @w,", NL
+        .text " and a long branch that a short one would reach stays as .byte.", NL, NL
+        .text " Data inside the code is listed as instructions where its bytes make", NL
+        .text " some: it still assembles back the same.", NL
+        .byte 0
+
+l_h_basic:
+        #PNAV
+        .text " BASIC.MSP has two commands:", NL, NL
+        .text " Open BASIC Program lists a BASIC 65 program file (PRG) as text, in a new", NL
+        .text " PETSCII document: 10 print ""hello"". It has no name, so Save asks for", NL
+        .text " one and can't write over the program.", NL, NL
+        .text " Save as BASIC Program turns the document back into a program, at $2001.", NL
+        .text " Every line needs a number, the numbers must go up, and none may be over", NL
+        .text " 63999: it says which line is wrong. Keywords can be in either case. ? is", NL
+        .text " PRINT. Text in quotes, after REM and in DATA stays as it is.", NL, NL
+        .text " The keywords come from the MEGA65's own ROM, so they match its BASIC. A", NL
+        .text " program listed and saved again comes back byte for byte.", NL
+        .byte 0
+
+l_h_calc:
+        #PNAV
+        .text " CALC.MSP has two commands:", NL, NL
+        .text " Calculator works out an expression, in decimal and hex. Type it and", NL
+        .text " press Evaluate. Insert Dec or Insert Hex types the value at the cursor.", NL
+        .text " A selection on one line starts as the expression.", NL, NL
+        .text " Evaluate Selection replaces the selected expression with its value: in", NL
+        .text " hex if it starts with $, in decimal if not.", NL, NL
+        .text " The expressions are the assembler's: 123 $7B %1111011 'c', with", NL
+        .text " + - * / % << >> & | ^ ~ ! == != < > <= >= && || and brackets. < and >", NL
+        .text " in front take the low and high byte. Values are 32-bit and signed, and", NL
+        .text " / rounds down: -7/2 is -4.", NL
+        .byte 0
+
+l_h_reflow:
+        #PNAV
+        .text " Reflow Paragraphs (REFLOW.MSP) fills paragraphs again to a width: word", NL
+        .text " wrap. Choose the width (10 to 250), and which paragraphs: the one at the", NL
+        .text " cursor, the selected lines, or the whole document.", NL, NL
+        .text " A paragraph is the lines between blank ones. The first line keeps its", NL
+        .text " indent, and the others take the second line's, so lists and hanging", NL
+        .text " indents stay as they are. Spaces between words become one, and a word", NL
+        .text " longer than the width gets a line of its own.", NL
+        .byte 0
+
+l_h_compare:
+        #PNAV
+        .text " Compare with File (COMPARE.MSP) lists the lines where this document and", NL
+        .text " a file differ, as the MS-DOS FC command does. The document isn't changed.", NL, NL
+        .text "     -    12  text      line 12 of the file, not in the document", NL
+        .text "     +    14  text      line 14 of the document, not in the file", NL, NL
+        .text " Go To puts the cursor at the one chosen in the list.", NL, NL
+        .text " Where they differ, it looks up to 120 lines ahead in each for two lines", NL
+        .text " in a row that match again. The file is read as this document would read", NL
+        .text " it, so a document and its own file are the same. Files can have up to", NL
+        .text " 8192 lines and 64 KB.", NL
+        .byte 0
+
+        .cerror * > $A000, "the help would reach the font image and the plugin window in bank 1"
