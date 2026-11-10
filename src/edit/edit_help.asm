@@ -326,9 +326,11 @@ l_h_basic:
         .text " PETSCII document: 10 print ""hello"". It has no name, so Save asks for", NL
         .text " one and can't write over the program.", NL, NL
         .text " Save as BASIC Program turns the document back into a program, at $2001.", NL
-        .text " Every line needs a number, the numbers must go up, and none may be over", NL
-        .text " 63999: it says which line is wrong. Keywords can be in either case. ? is", NL
-        .text " PRINT. Text in quotes, after REM and in DATA stays as it is.", NL, NL
+        .text " The lines are saved in the order of their numbers, so they can be in any", NL
+        .text " order. Every line needs a number, none may be over 63999, and none may be", NL
+        .text " used twice: if one is, the cursor goes to it and a message says why.", NL
+        .text " Keywords can be in either case. ? is PRINT. Text in quotes, after REM and", NL
+        .text " in DATA stays as it is.", NL, NL
         .text " The keywords come from the MEGA65's own ROM, so they match its BASIC. A", NL
         .text " program listed and saved again comes back byte for byte.", NL
         .byte 0

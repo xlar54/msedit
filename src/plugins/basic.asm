@@ -10,7 +10,9 @@
 ; they are, so a program comes back from a listing byte for byte.
 ;
 ; Saving tokenizes the longest keyword at each place (DOT is $FE $4C, not DO and T), except in
-; quotes, after REM and in DATA up to a colon, as BASIC does. "?" is PRINT.
+; quotes, after REM and in DATA up to a colon, as BASIC does. "?" is PRINT. The lines are saved
+; in the order of their numbers, as BASIC would keep them; a number used twice is an error.
+; For that, PLUGIN_ATTIC holds a map: for each line number, the document line + 1 (0 = none).
 ;=======================================================================================
         .cpu "45gs02"
         .include "plugin/msedit_api.inc"
@@ -18,6 +20,7 @@
 
 ; base page: any editor call may change these, so they're set up again after each one
 rp      = ptr0                          ; 32-bit: the ROM
+mp      = ptr1                          ; 32-bit: the line number map
 bp      = tmp4                          ; the editor's line buffer, or KS_BUF
 kp      = tmp6                          ; a keyword
 
@@ -327,10 +330,23 @@ dec_next:
         ldy dec_y
         rts
 
-; "Line N: " + A/X's text -> msgbuf, shown. N is the document's line, from 1.
+; "Line N: " + A/X's text -> msgbuf, shown, with the cursor on the line. N is the document's
+; line, from 1. A % in the text is the number in pnum (the other line, for a duplicate).
 line_error:
         sta bp
         stx bp+1
+        lda bp
+        pha
+        lda bp+1
+        pha
+        lda li
+        ldx li+1
+        ldy #0
+        jsr API_GOTO
+        pla
+        sta bp+1
+        pla
+        sta bp
         lda #<msgbuf
         sta kp
         lda #>msgbuf
@@ -356,12 +372,26 @@ line_error:
         sta (kp),y
         iny
         ldz #0
--       lda (bp),z
-        sta (kp),y
+le_char:
+        lda (bp),z
+        cmp #'%'
+        bne +
+        ; the other line's number, from 1
+        phz
+        lda pnum
+        sta num
+        lda pnum+1
+        sta num+1
+        jsr decimal
+        plz
+        inz
+        bra le_char
++       sta (kp),y
+        cmp #0                          ; (the end: the flags were the % test's)
         beq +
         iny
         inz
-        bra -
+        bra le_char
 +       ldz #0
         lda #<msgbuf
         ldx #>msgbuf
@@ -638,7 +668,7 @@ emit_kw:
 ;---------------------------------------------------------------------------------------
 msg_nonum:      .null "this line has no line number"
 msg_bignum:     .null "line numbers go up to 63999"
-msg_order:      .null "the line numbers must go up"
+msg_twice:      .null "this line number is on line % too"
 msg_toolong:    .null "this line is too long, tokenized"
 msg_saving:     .null " Saving..."
 msg_saved:      .null " Saved"
@@ -699,13 +729,32 @@ bas_save:
         lda #$20
         sta addr+1
         lda #0
-        sta li
-        sta li+1
+        sta lnum
+        sta lnum+1
 sv_line:
-        jsr line_count
-        bcs sv_end
+        ; the next line number with a line
+        lda lnum+1
+        cmp #>64000
+        bne +
+        lda lnum
+        cmp #<64000
++       bcc +
+        jmp sv_end
++       jsr map_at
+        ldz #0
+        lda [mp],z
+        sta li
+        inz
+        lda [mp],z
+        sta li+1
+        ldz #0
+        ora li
+        beq sv_next
+        lda li
+        bne +
+        dec li+1
++       dec li
         jsr tok_line
-        bcs sv_next                     ; (blank)
         ; the link: this line's address + 2 + 2 + its length + 1
         clc
         lda addr
@@ -739,10 +788,10 @@ sv_line:
 +       lda #0
         jsr put
 sv_next:
-        inc li
-        bne sv_line
-        inc li+1
-        bra sv_line
+        inc lnum
+        bne +
+        inc lnum+1
++       jmp sv_line
 sv_end:
         lda #0
         jsr put
@@ -782,47 +831,57 @@ line_count:
         cmp (kp),y
 +       rts
 
-; every line: a number, going up, not too long. Carry set, and said, if one isn't.
+; every line: a number, not too long, and each number once. Carry set, and said (with the
+; cursor on the line), if one isn't. The map then gives the lines in the order of their numbers.
 check_all:
+        jsr map_clear
         lda #0
         sta li
         sta li+1
-        sta prev
-        sta prev+1
-        sta first
--       jsr line_count
+ca_loop:
+        jsr line_count
         bcs ca_ok
         jsr tok_line
         bcc +
         lda terr
         beq ca_next                     ; (blank)
         jmp ca_err
-+       lda first
-        beq ca_first
-        lda lnum+1
-        cmp prev+1
-        bne ca_cmp
-        lda lnum
-        cmp prev
-ca_cmp: bcc ca_order
-        beq ca_order
-ca_first:
-        inc first
-        lda lnum
-        sta prev
-        lda lnum+1
-        sta prev+1
++       ; this number's slot: used already?
+        jsr map_at
+        ldz #0
+        lda [mp],z
+        sta pnum
+        inz
+        lda [mp],z
+        sta pnum+1
+        ora pnum
+        bne ca_twice
+        ; the document line + 1
+        clc
+        lda li
+        adc #1
+        sta [mp],z                      ; (z = 1: the high byte after)
+        php
+        dez
+        sta [mp],z
+        plp
+        lda li+1
+        adc #0
+        inz
+        sta [mp],z
+        ldz #0
 ca_next:
         inc li
-        bne -
+        bne ca_loop
         inc li+1
-        bra -
+        bra ca_loop
 ca_ok:
         clc
         rts
-ca_order:
-        lda #<msg_order
-        ldx #>msg_order
+ca_twice:
+        ldz #0
+        lda #<msg_twice
+        ldx #>msg_twice
         bra +
 ca_err:
         lda terr_lo
@@ -830,6 +889,61 @@ ca_err:
 +       jsr line_error
         sec
         rts
+
+; mp = the map's slot for line number lnum: PLUGIN_ATTIC + lnum * 2
+map_at:
+        lda lnum
+        asl
+        sta mp
+        lda lnum+1
+        rol
+        sta mp+1
+        lda #0
+        rol
+        clc
+        adc #(PLUGIN_ATTIC >> 16) & $FF
+        sta mp+2
+        lda #>(PLUGIN_ATTIC >> 16)
+        sta mp+3
+        rts
+
+; the map: all 0 (128 KB: four DMA fills of 32 KB)
+map_clear:
+        lda #0
+        sta mc_n
+-       ldx mc_n
+        lda mc_addr,x
+        sta mc_dst
+        lda mc_bank,x
+        sta mc_dst+1
+        lda #0
+        sta $D702
+        sta $D704
+        lda #>mc_list
+        sta $D701
+        lda #<mc_list
+        sta $D705
+        inc mc_n
+        lda mc_n
+        cmp #4
+        bne -
+        rts
+mc_addr:        .byte $00, $80, $00, $80
+mc_bank:        .byte (PLUGIN_ATTIC >> 16) & $0F, (PLUGIN_ATTIC >> 16) & $0F
+                .byte ((PLUGIN_ATTIC >> 16) & $0F) + 1, ((PLUGIN_ATTIC >> 16) & $0F) + 1
+mc_list:
+        .byte $0B                       ; F018B
+        .byte $81, PLUGIN_ATTIC >> 20   ; the destination's megabyte
+        .byte $00
+        .byte $03                       ; fill
+        .word $8000
+        .word $0000                     ; with 0
+        .byte $00
+        .byte $00
+mc_dst = *                              ; (the destination's high byte, then its bank)
+        .byte $00, $00
+        .byte $00
+        .word $0000
 
 ; byte A -> the output, through KS_BUF a block at a time
 put:
@@ -1181,8 +1295,8 @@ li:             .word 0                 ; the document line
 lnk:            .byte 0
 num:            .word 0
 lnum:           .word 0
-prev:           .word 0
-first:          .byte 0
+pnum:           .word 0
+mc_n:           .byte 0
 addr:           .word 0
 cnt:            .word 0
 dec_y:          .byte 0

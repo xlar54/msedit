@@ -192,9 +192,11 @@ become one, and a word longer than the width gets a line of its own.
 The BASIC plugin reads the keyword tables from the machine's own ROM, so it matches the BASIC it
 runs. A listed program saves back byte for byte: control codes in strings stay as their bytes (shown
 reversed), and tokens the ROM doesn't know stay as theirs. Saving tokenizes the longest keyword at
-each place, except in quotes, after `REM` and in `DATA`, and checks that every line has a number,
-that they go up and that none is over 63999. The document gets no name, so File > Save can't
-overwrite the program with text.
+each place, except in quotes, after `REM` and in `DATA`. The lines are saved in the order of their
+numbers, as BASIC keeps them, so they can be typed in any order. Every line needs a number, none may
+be over 63999, and none may be used twice; if one is, nothing is saved, and the cursor goes to the
+line with a message saying what's wrong (for a number used twice, the other line it's on). The
+document gets no name, so File > Save can't overwrite the program with text.
 
 ASCII and PETSCII
 -----------------
