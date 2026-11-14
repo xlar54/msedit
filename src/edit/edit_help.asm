@@ -5,7 +5,7 @@
 ;=======================================================================================
 
         .cpu "45gs02"
-        .include "tui/tui_help_defs.asm"
+        .include "lib/tui/tui_help_defs.asm"
         .include "edit/edit_help_ids.asm"
 
         * = ED_HELP_ORG

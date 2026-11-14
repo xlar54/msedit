@@ -1,5 +1,5 @@
 ;=======================================================================================
-; tui/tui_help.asm - a help viewer: scrolling topics with links, in a panel at the top of
+; lib/tui/tui_help.asm - a help viewer: scrolling topics with links, in a panel at the top of
 ; the screen. Keyboard and mouse. Needs tui_screen.asm and tui_event.asm.
 ;
 ;   tui_help         A/X = topic table, Y = topic to open. Returns when closed; the

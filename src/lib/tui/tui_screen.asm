@@ -1,5 +1,5 @@
 ;=======================================================================================
-; tui/tui_screen.asm - an 80x25 character screen where every cell has its own foreground
+; lib/tui/tui_screen.asm - an 80x25 character screen where every cell has its own foreground
 ; and background colour, DOS style. Needs lib/dma.asm, tui_font.asm, tui_zp.asm.
 ;
 ; How: Full Colour Mode. The font is rendered 8 times at TUI_ATLAS, once per background

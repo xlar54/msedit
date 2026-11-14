@@ -1,6 +1,7 @@
 ;=======================================================================================
-; tui/tui_dialog.inc - the dialog table format: the constants and the macros that build one.
-; Included by tui_dialog.asm, and by a plugin that uses API_DIALOG.
+; lib/tui/tui_dialog.inc - the dialog table format: the constants and the macros that build one.
+; Included by tui_dialog.asm. Code that only builds dialog tables, for a tui_dialog it doesn't
+; contain itself, includes just this (an MSEdit plugin does, for API_DIALOG).
 ;=======================================================================================
 
 DLG_AUTO        = $FF                   ; as a column: centre this control

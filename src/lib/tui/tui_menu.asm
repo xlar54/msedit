@@ -1,5 +1,5 @@
 ;=======================================================================================
-; tui/tui_menu.asm - a menu bar with drop-down menus, for keyboard and mouse.
+; lib/tui/tui_menu.asm - a menu bar with drop-down menus, for keyboard and mouse.
 ; Needs tui_screen.asm and tui_event.asm.
 ;
 ;   tui_menu_init    A/X = the menu table

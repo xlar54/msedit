@@ -20,7 +20,7 @@ The files
 | `src/plugins/preview.asm` | Preview File: a file in a scrolling list |
 | `src/plugins/reflow.asm` | Word wrap: reading, deleting and inserting lines, and a dialog |
 | `src/plugins/expr.inc` | 64tass expressions, for any plugin: what it needs from the plugin is at its top |
-| `src/tui/tui_dialog.inc` | The dialog table format, for `API_DIALOG`: include it to make a dialog |
+| `src/lib/tui/tui_dialog.inc` | The dialog table format, for `API_DIALOG`: include it to make a dialog |
 
 The shape of one
 ----------------

@@ -1,5 +1,5 @@
 ;=======================================================================================
-; tui/tui_charmap.asm - pick a character from a grid of all 256, by keyboard or mouse.
+; lib/tui/tui_charmap.asm - pick a character from a grid of all 256, by keyboard or mouse.
 ; Needs tui_screen.asm and tui_event.asm.
 ;
 ;   tui_charmap      returns carry clear and A = the byte chosen, or carry set if cancelled.

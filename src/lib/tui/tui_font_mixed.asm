@@ -1,4 +1,4 @@
-; src/tui/tui_font_mixed.asm - the bundled part of the TUI_CHARSET = 1 font, in the same style as
+; lib/tui/tui_font_mixed.asm - the bundled part of the TUI_CHARSET = 1 font, in the same style as
 ; tui_font.asm, from which these are taken: the TUI's lines and arrows, and ASCII. The rest of the
 ; font, PETSCII's graphics, comes from ROM (tui_petscii.asm).
 TUI_LOW_GLYPHS = 19

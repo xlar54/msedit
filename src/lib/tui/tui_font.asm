@@ -1,4 +1,4 @@
-; src/tui/tui_font.asm - CP437 8x8 font: 256 glyphs, 8 bytes each. Glyph N is CP437 code N.
+; lib/tui/tui_font.asm - CP437 8x8 font: 256 glyphs, 8 bytes each. Glyph N is CP437 code N.
 ; From the mega-ip repo (basic/cp437_font.asm), which labels it "IBM PC CGA ROM, public domain".
 tui_font:
         .byte $00, $00, $00, $00, $00, $00, $00, $00 ; $00

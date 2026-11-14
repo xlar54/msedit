@@ -15,6 +15,7 @@ keyboard and mouse driven. It knows nothing about the application using it.
 | `tui_event.asm` | One event stream for keyboard and mouse, the pointer, the text cursor |
 | `tui_menu.asm` | Menu bar and drop-down menus |
 | `tui_dialog.asm` | Dialogs from a table: labels, text fields, check boxes, radio buttons, buttons, lists, frames; message boxes |
+| `tui_dialog.inc` | The dialog table format on its own: the constants and the `DLG` macros. `tui_dialog.asm` includes it; code that only builds tables for a `tui_dialog` elsewhere includes just this |
 | `tui_help.asm` | Help viewer: scrolling topics with links, from any chip-RAM bank |
 | `tui_help_defs.asm` | The `HLINK` macro, to assemble help text as a file of its own |
 | `tui_file.asm` | File dialog for Open and Save As: a list with file types, drives 8-11, subdirectories (`CBM` and `DIR`) and `..`. Needs `lib/kstream.asm` |
@@ -29,7 +30,7 @@ The library needs `lib/system.asm`, `lib/dma.asm`, `lib/mouse.asm` and `lib/hwsp
 ```
         .include "platform.asm"
         .include "lib/zp.asm"
-        .include "tui/tui_zp.asm"       ; your own base page continues from TUI_ZP_END
+        .include "lib/tui/tui_zp.asm"       ; your own base page continues from TUI_ZP_END
         ...
         #TAKEOVER
         jsr irq_install
@@ -54,13 +55,13 @@ loop:
         .include "lib/dma.asm"
         .include "lib/mouse.asm"
         .include "lib/hwsprite.asm"
-        .include "tui/tui_screen.asm"
-        .include "tui/tui_event.asm"
-        .include "tui/tui_menu.asm"     ; these three only if you use them
-        .include "tui/tui_dialog.asm"
-        .include "tui/tui_help.asm"
-        .include "tui/tui_file.asm"     ; after tui_dialog; needs lib/kstream.asm
-        .include "tui/tui_font.asm"
+        .include "lib/tui/tui_screen.asm"
+        .include "lib/tui/tui_event.asm"
+        .include "lib/tui/tui_menu.asm"     ; these three only if you use them
+        .include "lib/tui/tui_dialog.asm"
+        .include "lib/tui/tui_help.asm"
+        .include "lib/tui/tui_file.asm"     ; after tui_dialog; needs lib/kstream.asm
+        .include "lib/tui/tui_font.asm"
 ```
 
 A dialog

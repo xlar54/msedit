@@ -1,5 +1,5 @@
 ;=======================================================================================
-; tui/tui_help_defs.asm - what help text needs, without the viewer: include this to assemble
+; lib/tui/tui_help_defs.asm - what help text needs, without the viewer: include this to assemble
 ; help topics by themselves.
 ;=======================================================================================
 HLINK_BACK      = $FE

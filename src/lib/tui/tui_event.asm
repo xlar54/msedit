@@ -1,5 +1,5 @@
 ;=======================================================================================
-; tui/tui_event.asm - one event stream for keyboard and mouse, the mouse pointer and the
+; lib/tui/tui_event.asm - one event stream for keyboard and mouse, the mouse pointer and the
 ; text cursor. Needs lib/mouse.asm, lib/hwsprite.asm, lib/system.asm (frame IRQ).
 ; Define MOUSE_MAX_X = 319 and MOUSE_MAX_Y = 199 (the defaults).
 ;

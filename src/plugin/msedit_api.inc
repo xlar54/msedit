@@ -67,8 +67,8 @@ API_NEWLINE     = API_TABLE + 21        ; RETURN at the cursor
 API_SELECTION   = API_TABLE + 24        ; carry clear if there's a selection: PV_SEL is then its
                                         ;   start line (word), column, end line (word), column
 ; the screen
-API_DIALOG      = API_TABLE + 27        ; A/X = a dialog table, made with tui/tui_dialog.inc: A = the
-                                        ;   button pressed (0 = cancelled). See tui/tui_dialog.asm
+API_DIALOG      = API_TABLE + 27        ; A/X = a dialog table, made with lib/tui/tui_dialog.inc: A = the
+                                        ;   button pressed (0 = cancelled). See lib/tui/tui_dialog.asm
 API_MSGBOX      = API_TABLE + 30        ; A/X = text, Y = 0 OK, 1 Yes/No/Cancel, 2 OK/Cancel:
                                         ;   A = 1 OK or Yes, 2 No, 0 Cancel
 API_FILE_DIALOG = API_TABLE + 33        ; A = 0 Open, 1 Save: A = 1 and the name in PV_FILE_NAME

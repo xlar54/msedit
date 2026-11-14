@@ -1,5 +1,5 @@
 ;=======================================================================================
-; tui/tui_file.asm - the file dialog: Open and Save As with a file list, its types, a choice
+; lib/tui/tui_file.asm - the file dialog: Open and Save As with a file list, its types, a choice
 ; of drives 8-11, and subdirectories. Keyboard and mouse. Needs tui_dialog.asm (included
 ; first) and lib/kstream.asm.
 ;

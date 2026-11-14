@@ -1,9 +1,9 @@
 ;=======================================================================================
 ; MSEdit: a full-screen text editor for keyboard and mouse. See README.md.
 ;
-;   src/tui/    the text user interface, reusable by other programs (src/tui/README.md)
 ;   src/edit/   the editor
-;   src/lib/    the MEGA65 library
+;   src/lib/    the MEGA65 library, with the text user interface in src/lib/tui/
+;               (reusable by other programs: src/lib/tui/README.md)
 ;=======================================================================================
         .cpu "45gs02"
 
@@ -11,7 +11,7 @@ TUI_CHARSET     = 1                     ; ASCII in the bundled style, PETSCII gr
 
         .include "platform.asm"
         .include "lib/zp.asm"
-        .include "tui/tui_zp.asm"
+        .include "lib/tui/tui_zp.asm"
         .include "edit/edit_help_ids.asm"
         .include "plugin/msedit_api.inc"
         .include "zp.asm"
@@ -74,11 +74,11 @@ l_entry:
         .include "lib/hwsprite.asm"
         .include "lib/kstream.asm"
 
-        .include "tui/tui_screen.asm"
-        .include "tui/tui_event.asm"
-        .include "tui/tui_dialog.asm"
-        .include "tui/tui_file.asm"
-        .include "tui/tui_petscii.asm"
+        .include "lib/tui/tui_screen.asm"
+        .include "lib/tui/tui_event.asm"
+        .include "lib/tui/tui_dialog.asm"
+        .include "lib/tui/tui_file.asm"
+        .include "lib/tui/tui_petscii.asm"
 
         .include "edit/edit_buf.asm"
         .include "edit/edit_core.asm"
@@ -95,10 +95,10 @@ plugin_window:
         .include "edit/edit_text.asm"
         .include "edit/edit_hex.asm"
         .include "edit/edit_plugins.asm"
-        .include "tui/tui_menu.asm"
-        .include "tui/tui_help.asm"
-        .include "tui/tui_charmap.asm"
-        .include "tui/tui_font_mixed.asm"
+        .include "lib/tui/tui_menu.asm"
+        .include "lib/tui/tui_help.asm"
+        .include "lib/tui/tui_charmap.asm"
+        .include "lib/tui/tui_font_mixed.asm"
 
         .cerror * > $c000, "program overflows into the line buffers at $C000"
 

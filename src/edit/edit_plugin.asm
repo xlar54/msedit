@@ -14,6 +14,8 @@ PL_MENU_LEN     = 25
 PL_DESC_LEN     = 49
 PL_SAVE         = $1A000                ; where the window goes meanwhile: bank 1 (with the font
                                         ;   image, which is only there while starting up)
+TUI_FONT_IMAGE  = PL_SAVE               ; (lib/tui/tui_petscii.asm's default, $16000, is where
+                                        ;   the help goes)
 PL_WINDOW_LEN   = $C000 - plugin_window
 
         .cerror plugin_window > PLUGIN_BASE, "the resident code reaches into the plugins' space"

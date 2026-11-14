@@ -5,7 +5,7 @@ A full-screen text editor for the MEGA65 that works like the MS-DOS 6 editor: pu
 dialogs, a clipboard, find and change, and both the keyboard and a 1351 mouse throughout. The text
 lives in attic RAM, so a document can reach about 30,700 lines of up to 255 characters each.
 
-The text user interface is a separate library in [`src/tui/`](src/tui/README.md), for use in other
+The text user interface is a separate library in [`src/lib/tui/`](src/lib/tui/README.md), for use in other
 programs.
 
 This is an independent program. It isn't connected with Microsoft and contains none of its code or
@@ -68,7 +68,7 @@ Architecture
 
 | Where | What |
 |---|---|
-| `src/tui/` | Reusable: screen, events, menus, dialogs, file dialog, help viewer |
+| `src/lib/tui/` | Reusable: screen, events, menus, dialogs, file dialog, help viewer |
 | `src/edit/edit_buf.asm` | The text in attic RAM |
 | `src/edit/edit_core.asm` | Editing, selection, clipboard and find: no drawing or input |
 | `src/edit/edit_view.asm` | Draws the document window and status bar |
@@ -82,7 +82,7 @@ Architecture
 | `src/lib/` | The MEGA65 library. Used here: `system`, `dma`, `mouse`, `hwsprite`, and `kstream`, new for this project |
 
 * **Screen:** 80x25 in Full Colour Mode, so each cell has its own foreground and background. See
-  `src/tui/README.md`.
+  `src/lib/tui/README.md`.
 * **Text:** every line is a fixed 256-byte slot in attic RAM, found through a table of slot numbers.
   Inserting and deleting lines only moves table entries, memory never fragments, and any line is one
   lookup away. The current line is edited in chip RAM and written back when the cursor leaves it.
@@ -252,5 +252,5 @@ These are separate projects by their own authors, distributed under the GNU GPL,
 unmodified so that the project builds without installing anything else. Their licences apply to them,
 not to this project.
 
-The font in `src/tui/tui_font.asm` comes from the author's `mega-ip` project, which labels it "IBM PC
+The font in `src/lib/tui/tui_font.asm` comes from the author's `mega-ip` project, which labels it "IBM PC
 CGA ROM, public domain".

@@ -11,7 +11,7 @@
 ;=======================================================================================
         .cpu "45gs02"
         .include "plugin/msedit_api.inc"
-        .include "tui/tui_dialog.inc"
+        .include "lib/tui/tui_dialog.inc"
         .include "lib/zp.asm"
 
 wp      = tmp4

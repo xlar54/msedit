@@ -1,5 +1,5 @@
 ;=======================================================================================
-; tui/tui_dialog.asm - modal dialogs built from a table, for keyboard and mouse.
+; lib/tui/tui_dialog.asm - modal dialogs built from a table, for keyboard and mouse.
 ; Needs tui_screen.asm and tui_event.asm.
 ;
 ;   tui_dialog       A/X = dialog: runs it. A = the id of the button pressed, 0 = cancelled
@@ -36,7 +36,7 @@
 ;   DLG_HLINE row                                 a line across the dialog
 ;=======================================================================================
 
-        .include "tui/tui_dialog.inc"
+        .include "tui_dialog.inc"       ; (next to this file)
 
 L_DC_TYPE       = 0
 L_DC_ROW        = 1

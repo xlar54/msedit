@@ -35,7 +35,7 @@ little-mega-people.
 | `rtc.asm` | – | `rtc_read`: time and date in binary, 24-hour, validated (handles Xemu's binary month) |
 | `math.asm` | – | `mul16`, `div16` (hardware), `rand`, `rand_seed_hw` (hardware RNG, bounded wait) |
 
-For a DOS-style text interface (menus, dialogs, a file dialog, mouse, per-cell colours), see `src/tui/README.md`.
+For a DOS-style text interface (menus, dialogs, a file dialog, mouse, per-cell colours), see `src/lib/tui/README.md`.
 
 ## Default memory layout
 

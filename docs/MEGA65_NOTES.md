@@ -348,7 +348,7 @@ The multiplier's output is live: `MULTOUT` changes as soon as an input does. To 
 - Game-loop pattern: logic is plain sequential code that calls `frame` whenever it waits. `frame` draws into the back buffer, flips at the next vertical blank, and reads the controls.
 - Sync heavy redraws to vertical blank; poll input before the wait so the blank is all drawing time.
 
-- **A colour for every cell's foreground and background:** text modes have one background colour for the whole screen. In FCM, pixel value `$FF` draws in the cell's colour-RAM colour (book, Q-28). So render the font once per background with foreground pixels at `$FF`: the character number picks glyph and background, colour RAM picks the foreground. 256 glyphs x 8 backgrounds = 128 KB, which fills banks 4-5. Works at 80 columns (H640) in Xemu. `src/tui/tui_screen.asm`.
+- **A colour for every cell's foreground and background:** text modes have one background colour for the whole screen. In FCM, pixel value `$FF` draws in the cell's colour-RAM colour (book, Q-28). So render the font once per background with foreground pixels at `$FF`: the character number picks glyph and background, colour RAM picks the foreground. 256 glyphs x 8 backgrounds = 128 KB, which fills banks 4-5. Works at 80 columns (H640) in Xemu. `src/lib/tui/tui_screen.asm`.
 
 ### Software sprites and scrolling in a framebuffer
 

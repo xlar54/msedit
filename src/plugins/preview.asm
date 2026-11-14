@@ -15,7 +15,7 @@
 ;=======================================================================================
         .cpu "45gs02"
         .include "plugin/msedit_api.inc"
-        .include "tui/tui_dialog.inc"
+        .include "lib/tui/tui_dialog.inc"
         .include "lib/zp.asm"
 
 ap      = ptr0                          ; 32-bit: attic
