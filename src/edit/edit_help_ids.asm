@@ -22,4 +22,5 @@ HT_BASIC        = 13
 HT_CALC         = 14
 HT_REFLOW       = 15
 HT_COMPARE      = 16
+HT_PREVIEW      = 17
 

@@ -27,6 +27,7 @@ ed_help_topics:
         .word l_h_t14, l_h_calc
         .word l_h_t15, l_h_reflow
         .word l_h_t16, l_h_compare
+        .word l_h_t17, l_h_preview
 
 l_h_t0: .null "Quick Guide"
 l_h_t1: .null "Getting Started"
@@ -45,6 +46,7 @@ l_h_t13: .null "BASIC Programs"
 l_h_t14: .null "The Calculator"
 l_h_t15: .null "Reflow Paragraphs"
 l_h_t16: .null "Compare with File"
+l_h_t17: .null "Preview File"
 
 NL      = 13
 NAV     .macro
@@ -267,7 +269,10 @@ l_h_plugins:
         .text "   Word wrap to a width", NL
         .text "     "
         #HLINK HT_COMPARE, "Compare with File"
-        .text "   The lines that differ from a file", NL, NL
+        .text "   The lines that differ from a file", NL
+        .text "     "
+        #HLINK HT_PREVIEW, "Preview File"
+        .text "        A file's text in a box, without opening it", NL, NL
         .text " Insert Date and Time (DATETIME.MSP) types the date and time at the cursor,", NL
         .text " from the MEGA65's clock, as 2026-11-08 14:30.", NL, NL
         .text " Up to 12 commands are listed. src/plugin/README.md in MSEdit's source says", NL
@@ -371,6 +376,17 @@ l_h_compare:
         .text " in a row that match again. The file is read as this document would read", NL
         .text " it, so a document and its own file are the same. Files can have up to", NL
         .text " 8192 lines and 64 KB.", NL
+        .byte 0
+
+l_h_preview:
+        #PNAV
+        .text " Preview File (PREVIEW.MSP) shows a file's text in a box, to read without", NL
+        .text " opening it. The document isn't changed.", NL, NL
+        .text " Move through it with the cursor keys, F9 and F11, HOME and END, or the", NL
+        .text " mouse and the scroll bar. ESC or Close ends it.", NL, NL
+        .text " ASCII or PETSCII is judged from the start of the file, as Open judges it,", NL
+        .text " and the line above the text says which. What can't be shown is a dot. A", NL
+        .text " line wider than the box goes on over the next rows. Up to 64 KB is shown.", NL
         .byte 0
 
         .cerror * > $A000, "the help would reach the font image and the plugin window in bank 1"

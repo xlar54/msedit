@@ -136,7 +136,7 @@ Plugins
 
 Plugins add commands to a **Plugins** menu, between Options and Help. MSEdit is complete without
 them: if there are no `*.MSP` files on drive 8, the menu isn't there. `src/plugin/README.md` says how
-to write one. Up to twelve commands are listed, from all of them. The disk comes with seven:
+to write one. Up to twelve commands are listed, from all of them. The disk comes with eight:
 
 | Plugin | Commands |
 |---|---|
@@ -144,6 +144,7 @@ to write one. Up to twelve commands are listed, from all of them. The disk comes
 | `DISASM.MSP` | **Disassemble Program** lists a `PRG` as 45GS02 source in a new document. It assembles back, with `ASM.MSP` or 64tass, to the same bytes. |
 | `CALC.MSP` | **Calculator** works out an expression and shows it in decimal and hex, to insert at the cursor. **Evaluate Selection** replaces the selected expression with its value. |
 | `COMPARE.MSP` | **Compare with File** lists the lines where the document and a file differ, and goes to one. |
+| `PREVIEW.MSP` | **Preview File** shows a file's text in a box to scroll through, without opening it. |
 | `REFLOW.MSP` | **Reflow Paragraphs** fills paragraphs again to a width (word wrap): the one at the cursor, the selected lines or all of them. |
 | `BASIC.MSP` | **Open BASIC Program** lists a tokenized BASIC 65 `PRG` as a new text document. **Save as BASIC Program** tokenizes the document into a `PRG` at `$2001`. |
 | `DATETIME.MSP` | **Insert Date and Time** types the date and time at the cursor, from the real-time clock. |
@@ -184,6 +185,11 @@ differ, on to the nearest place within 120 lines of each where two lines in a ro
 list shows `- 12  text` for line 12 of the file, missing from the document, and `+ 14  text` for line
 14 of the document, not in the file. The file is read as the editor would open it in the document's
 format, so a document compared with its own file shows nothing. Files go up to 8192 lines and 64 KB.
+
+Preview judges ASCII or PETSCII from the file's first block, as Open does, and shows the text as
+ASCII with a `.` for anything it can't show. A line wider than the box goes on over the next rows.
+The cursor keys, F9 and F11, HOME and END, the mouse and the scroll bar move through it; ESC or Close
+ends it. Up to 64 KB is shown; a bigger file says it's been cut short.
 
 Reflow takes a paragraph to be the lines between blank ones. The first line keeps its indent, and
 the rest take the second line's, so lists and hanging indents stay as they are. Spaces between words
