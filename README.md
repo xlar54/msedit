@@ -238,6 +238,12 @@ gotchas.
 the library examples, test and development tools, temporary data and the MEGA65 book, so none of
 them are published.
 
+Licence
+-------
+
+MSEdit is free software, under the GNU General Public License, version 3: see [`LICENSE`](LICENSE).
+You may use, change and share it, and anything made from it, under the same terms.
+
 Bundled tools
 -------------
 
